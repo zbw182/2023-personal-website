@@ -5,172 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daniel Zheng</title>
   <meta name="description" content="Daniel Zheng — Systems software engineer in San Francisco. Android storage, Linux filesystems, bootloaders, and OTA infrastructure." />
-  <style>
-    :root {
-      --bg: #111213;
-      --fg: #d4d4d2;
-      --muted: #707370;
-      --rule: #232524;
-      --accent: #8fa98f;
-    }
-
-    [data-theme="light"] {
-      --bg: #f6f5f0;
-      --fg: #1f201e;
-      --muted: #72746f;
-      --rule: #e2e0d8;
-      --accent: #3d6347;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: ui-monospace, "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    main {
-      max-width: 60ch;
-      margin: 0 auto;
-      padding: 4.5rem 1.5rem 5rem;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      margin-bottom: 2.75rem;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-    }
-
-    .prompt {
-      color: var(--accent);
-      margin-right: 0.5ch;
-    }
-
-    .nav {
-      display: flex;
-      align-items: baseline;
-      gap: 1rem;
-      font-size: 0.88rem;
-    }
-
-    .nav a {
-      color: var(--muted);
-      border-bottom: none;
-    }
-
-    .nav a:hover { color: var(--fg); }
-
-    button {
-      background: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    button:hover { color: var(--fg); }
-
-    p { margin: 0 0 1.15rem; }
-    p:last-child { margin-bottom: 0; }
-
-    .muted { color: var(--muted); }
-
-    section {
-      margin-top: 2.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--rule);
-    }
-
-    h2 {
-      margin: 0 0 1rem;
-      font-size: 0.85rem;
-      font-weight: 400;
-      color: var(--muted);
-      text-transform: lowercase;
-    }
-
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    li {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 0.2rem 1.5rem;
-      margin-bottom: 0.9rem;
-    }
-
-    li:last-child { margin-bottom: 0; }
-
-    li .title { font-weight: 500; }
-
-    li .meta {
-      color: var(--muted);
-      font-size: 0.88rem;
-      white-space: nowrap;
-    }
-
-    li .desc {
-      grid-column: 1 / -1;
-      color: var(--muted);
-    }
-
-    a {
-      color: var(--fg);
-      text-decoration: none;
-      border-bottom: 1px solid var(--rule);
-      transition: border-color 0.15s, color 0.15s;
-    }
-
-    a:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .sublinks {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .sublinks a { width: fit-content; }
-
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-    }
-
-    footer {
-      margin-top: 4rem;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-  </style>
+  <meta property="og:title" content="Daniel Zheng" />
+  <meta property="og:description" content="Systems software engineer working on Android storage, Linux filesystems, bootloaders, and OTA infrastructure." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://danielbzheng.com/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111213'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='20' fill='%238fa98f'%3E~%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="site.js"></script>
 </head>
 <body>
   <main>
     <header>
-      <h1><span class="prompt">~</span>daniel zheng</h1>
+      <h1><a href="index.html"><span class="prompt">~</span>daniel zheng</a></h1>
       <div class="nav">
         <a href="photos.html">photos</a>
         <a href="umich.html">umich</a>
@@ -186,46 +32,46 @@
       C++, Rust, Linux, F2FS, dm-snapshot, UEFI / U-Boot.
     </p>
 
-    <section>
+    <section id="android">
       <h2>android</h2>
       <p>
         At Google (2022–present), I architect and optimize low-level Android storage,
         update, and bootloader systems — including Dynamic Android Partitions 2.0
         (presented at
-        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noreferrer">Linux Plumbers Conference 2026</a>),
+        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noopener noreferrer">Linux Plumbers Conference 2026</a>),
         Virtual A/B &amp;
-        <a href="https://r.android.com/3044532" target="_blank" rel="noreferrer">COW v3</a>
+        <a href="https://r.android.com/3044532" target="_blank" rel="noopener noreferrer">COW v3</a>
         OTA streaming, high-throughput
-        <a href="https://r.android.com/2725774" target="_blank" rel="noreferrer">fastboot</a>/libsparse
+        <a href="https://r.android.com/2725774" target="_blank" rel="noopener noreferrer">fastboot</a>/libsparse
         USB flashing, Rust liblp &amp; U-Boot UEFI protocols
-        (<a href="https://r.android.com/4021466" target="_blank" rel="noreferrer">boot control</a>,
-        <a href="https://r.android.com/4026089" target="_blank" rel="noreferrer">fastboot</a>,
-        <a href="https://r.android.com/4034926" target="_blank" rel="noreferrer">AVB</a>),
+        (<a href="https://r.android.com/4021466" target="_blank" rel="noopener noreferrer">boot control</a>,
+        <a href="https://r.android.com/4026089" target="_blank" rel="noopener noreferrer">fastboot</a>,
+        <a href="https://r.android.com/4034926" target="_blank" rel="noopener noreferrer">AVB</a>),
         and
-        <a href="https://r.android.com/2635464" target="_blank" rel="noreferrer">de-bloating</a>
+        <a href="https://r.android.com/2635464" target="_blank" rel="noopener noreferrer">de-bloating</a>
         the C++ OTA stack.
       </p>
       <div class="sublinks">
-        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noreferrer">talk: Android GBL + Dynamic Partitions 2.0 (LPC 2026) →</a>
-        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noreferrer">aosp: merged open-source changes →</a>
+        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noopener noreferrer">talk: Android GBL + Dynamic Partitions 2.0 (LPC 2026) →</a>
+        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noopener noreferrer">aosp: merged open-source changes →</a>
       </div>
     </section>
 
-    <section>
+    <section id="projects">
       <h2>projects</h2>
       <ul>
         <li>
-          <a class="title" href="https://github.com/zbw182/ota-analyzer" target="_blank" rel="noreferrer">ota-analyzer</a>
+          <a class="title" href="https://github.com/zbw182/ota-analyzer" target="_blank" rel="noopener noreferrer">ota-analyzer</a>
           <span class="meta">github</span>
           <span class="desc">frontend for inspecting the contents of an android OTA package</span>
         </li>
         <li>
-          <a class="title" href="https://github.com/zbw182/ota-dump" target="_blank" rel="noreferrer">ota-dump</a>
+          <a class="title" href="https://github.com/zbw182/ota-dump" target="_blank" rel="noopener noreferrer">ota-dump</a>
           <span class="meta">github</span>
           <span class="desc">dump android OTA packages into structured json</span>
         </li>
         <li>
-          <a class="title" href="https://github.com/zbw182/zettelkasten-cli" target="_blank" rel="noreferrer">zettelkasten-cli</a>
+          <a class="title" href="https://github.com/zbw182/zettelkasten-cli" target="_blank" rel="noopener noreferrer">zettelkasten-cli</a>
           <span class="meta">github</span>
           <span class="desc">plain-text CLI for managing markdown zettelkasten notes</span>
         </li>
@@ -237,7 +83,7 @@
       </ul>
     </section>
 
-    <section>
+    <section id="background">
       <h2>background</h2>
       <ul>
         <li>
@@ -253,13 +99,12 @@
       </ul>
     </section>
 
-    <section>
+    <section id="elsewhere">
       <h2>elsewhere</h2>
       <div class="links">
-        <a href="https://github.com/zbw182" target="_blank" rel="noreferrer">github</a>
-        <a href="https://www.linkedin.com/in/dbzheng" target="_blank" rel="noreferrer">linkedin</a>
-        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noreferrer">aosp gerrit</a>
-        <a href="resume.pdf" target="_blank" rel="noreferrer">resume</a>
+        <a href="https://github.com/zbw182" target="_blank" rel="noopener noreferrer">github</a>
+        <a href="https://www.linkedin.com/in/dbzheng" target="_blank" rel="noopener noreferrer">linkedin</a>
+        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noopener noreferrer">aosp gerrit</a>
         <a href="mailto:dbzheng@umich.edu">email</a>
       </div>
     </section>
@@ -268,14 +113,5 @@
       danielbzheng.com
     </footer>
   </main>
-
-  <script>
-    const btn = document.getElementById('toggle');
-    btn.addEventListener('click', () => {
-      const light = document.documentElement.getAttribute('data-theme') === 'light';
-      document.documentElement.setAttribute('data-theme', light ? 'dark' : 'light');
-      btn.textContent = light ? '[light]' : '[dark]';
-    });
-  </script>
 </body>
 </html>

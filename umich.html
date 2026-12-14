@@ -1,173 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-		<title>UMich CS Guide | Daniel Zheng</title>
-		<meta name="description" content="EECS survival handbook and course resource guides for Computer Science majors at the University of Michigan." />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="stylesheet" href="style.css" />
-	</head>
-	<body>
-		<!-- Sticky Header -->
-		<header class="header">
-			<nav class="nav-container">
-				<a href="index.html" class="nav-logo">Daniel Zheng</a>
-				<div class="nav-links">
-					<a href="index.html#projects" class="nav-link">Projects</a>
-					<a href="photos.html" class="nav-link">Photography</a>
-					<a href="umich.html" class="nav-link">UMich CS Guide</a>
-				</div>
-			</nav>
-		</header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMich CS Guide — Daniel Zheng</title>
+  <meta name="description" content="EECS survival notes and course guides for Computer Science at the University of Michigan." />
+  <meta property="og:title" content="UMich CS Guide — Daniel Zheng" />
+  <meta property="og:description" content="EECS survival notes and course guides for Computer Science at the University of Michigan." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://danielbzheng.com/umich.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111213'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='20' fill='%238fa98f'%3E~%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="site.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><a href="index.html"><span class="prompt">~</span>daniel zheng</a></h1>
+      <div class="nav">
+        <a href="photos.html">photos</a>
+        <a href="umich.html" class="active">umich</a>
+        <button id="toggle">[light]</button>
+      </div>
+    </header>
 
-		<!-- Main Container -->
-		<main class="container section">
-			<div class="guide-header">
-				<h2>Surviving UMich <span class="gradient-text">CS Major</span></h2>
-				<p>A compilation of tips, warnings, and strategies for navigating undergraduate Computer Science (EECS) coursework at the University of Michigan. Compiled by an alum who lived to tell the tale.</p>
-			</div>
+    <p class="muted">
+      Notes and survival tips for core undergraduate EECS courses at the University of Michigan.
+    </p>
 
-			<!-- Filter Categories -->
-			<div class="guide-categories">
-				<button class="guide-tab active" data-filter="all">All Courses</button>
-				<button class="guide-tab" data-filter="programming">Programming & Dev</button>
-				<button class="guide-tab" data-filter="systems">Systems & Hardware</button>
-				<button class="guide-tab" data-filter="theory">Theory & Math</button>
-			</div>
+    <section>
+      <h2>courses</h2>
+      <div class="filters">
+        <button class="active" data-filter="all">[all]</button>
+        <button data-filter="programming">[programming]</button>
+        <button data-filter="systems">[systems]</button>
+        <button data-filter="theory">[theory]</button>
+      </div>
 
-			<!-- Course Grid -->
-			<div class="course-grid">
-				<!-- EECS 280 -->
-				<div class="course-card" data-category="programming">
-					<div class="course-header">
-						<span class="course-code">EECS 280</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Programming & Intro Data Structures</h3>
-					<p class="course-desc">Basic programming concepts, OOP, recursion, dynamic memory management, functional programming pointers, and object lifetimes in C++.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Always write detailed unit tests before submitting. The autograder queue gets very long on deadline day; local testing saves hours.
-					</div>
-				</div>
+      <ul>
+        <li class="course-item" data-category="programming">
+          <span class="title">EECS 280 — Programming &amp; Intro Data Structures</span>
+          <span class="meta">2/5</span>
+          <span class="desc">OOP, recursion, dynamic memory, pointers, and object lifetimes in C++.</span>
+          <span class="course-tip">tip: write local unit tests early — autograder queues get long on deadline day.</span>
+        </li>
+        <li class="course-item" data-category="programming">
+          <span class="title">EECS 281 — Data Structures &amp; Algorithms</span>
+          <span class="meta">4/5</span>
+          <span class="desc">Complexity analysis, sorting, trees, graphs, and dynamic programming.</span>
+          <span class="course-tip">tip: start projects on day 1; lock in asymptotic complexity and memory budget before coding.</span>
+        </li>
+        <li class="course-item" data-category="systems">
+          <span class="title">EECS 370 — Intro to Computer Organization</span>
+          <span class="meta">3/5</span>
+          <span class="desc">Assembly, instruction sets, CPU pipelines, caches, and virtual memory.</span>
+          <span class="course-tip">tip: draw cache mappings and pipeline hazards by hand until they're automatic.</span>
+        </li>
+        <li class="course-item" data-category="theory">
+          <span class="title">EECS 376 — Foundations of Computer Science</span>
+          <span class="meta">4/5</span>
+          <span class="desc">Automata, Turing machines, decidability, NP-completeness, and cryptography.</span>
+          <span class="course-tip">tip: focus on reduction proof patterns and work through problem sets in a study group.</span>
+        </li>
+        <li class="course-item" data-category="systems">
+          <span class="title">EECS 482 — Introduction to Operating Systems</span>
+          <span class="meta">5/5</span>
+          <span class="desc">Multithreading, locks &amp; condition variables, virtual memory, and filesystems.</span>
+          <span class="course-tip">tip: choose your project group carefully and sketch state diagrams before writing a single lock.</span>
+        </li>
+        <li class="course-item" data-category="programming">
+          <span class="title">EECS 485 — Web Systems</span>
+          <span class="meta">3/5</span>
+          <span class="desc">Client-server architecture, REST APIs, databases, security, search engine indexing, and MapReduce.</span>
+          <span class="course-tip">tip: keep clean git branches and split work clearly across the team.</span>
+        </li>
+      </ul>
+    </section>
 
-				<!-- EECS 281 -->
-				<div class="course-card" data-category="programming">
-					<div class="course-header">
-						<span class="course-code">EECS 281</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Data Structures & Algorithms</h3>
-					<p class="course-desc">The gateway course for CS. Explores complexity analysis, sorting, search algorithms, stacks, queues, trees, graphs, and dynamic programming.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Start projects on Day 1. The runtime and memory constraints are very strict. Optimize your algorithm choice before typing code.
-					</div>
-				</div>
-
-				<!-- EECS 370 -->
-				<div class="course-card" data-category="systems">
-					<div class="course-header">
-						<span class="course-code">EECS 370</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Intro to Computer Organization</h3>
-					<p class="course-desc">Bridging hardware and software. Covers assembly code, machine code instruction sets, CPU datapath pipelines, caches, and virtual memory.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Draw cache and pipeline state charts by hand. Master cache mappings (direct, fully/set associative) and hazards early on.
-					</div>
-				</div>
-
-				<!-- EECS 376 -->
-				<div class="course-card" data-category="theory">
-					<div class="course-header">
-						<span class="course-code">EECS 376</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Foundations of Computer Science</h3>
-					<p class="course-desc">Theoretical boundaries of computing. Explores automata theory, Turing machines, decidability, NP-completeness, and basic cryptography.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Focus on reduction proof methodologies. Practice writing logical mathematical claims, and form study groups to dissect problem sets.
-					</div>
-				</div>
-
-				<!-- EECS 482 -->
-				<div class="course-card" data-category="systems">
-					<div class="course-header">
-						<span class="course-code">EECS 482</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️🌶️🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Introduction to Operating Systems</h3>
-					<p class="course-desc">Multithreading, concurrency control (locks, condition variables), virtual memory systems, physical memory mapping, and file system layouts.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Choose your project group extremely carefully. Sketch comprehensive state diagrams to locate deadlock potentials before writing a single lock.
-					</div>
-				</div>
-
-				<!-- EECS 485 -->
-				<div class="course-card" data-category="programming">
-					<div class="course-header">
-						<span class="course-code">EECS 485</span>
-						<span class="difficulty-badge">Diff: 🌶️🌶️🌶️</span>
-					</div>
-					<h3 class="course-title">Web Systems</h3>
-					<p class="course-desc">Modern web architectures. Includes client-server setups, REST APIs, templates, relational databases, security, search engineindexing, and MapReduce.</p>
-					<div class="course-tips">
-						<strong>Survival Tip:</strong>
-						Excellent industry preparation. Projects are large, so keep a clean Git branch structure and divide tasks efficiently among team members.
-					</div>
-				</div>
-			</div>
-		</main>
-
-		<!-- Footer -->
-		<footer class="footer">
-			<div class="footer-content container">
-				<div class="footer-socials">
-					<a href="https://www.linkedin.com/in/dbzheng/" class="footer-social-link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-					<a href="2023-resume.pdf" class="footer-social-link" target="_blank">Resume</a>
-					<a href="mailto:danielbzheng@gmail.com" class="footer-social-link">Email</a>
-				</div>
-				<p class="footer-copyright">&copy; 2026 Daniel Zheng. Go Blue!</p>
-			</div>
-		</footer>
-
-		<!-- JavaScript for Filter Tabs -->
-		<script>
-			document.addEventListener('DOMContentLoaded', () => {
-				const tabs = document.querySelectorAll('.guide-tab');
-				const cards = document.querySelectorAll('.course-card');
-
-				tabs.forEach(tab => {
-					tab.addEventListener('click', () => {
-						// Remove active class from all tabs
-						tabs.forEach(t => t.classList.remove('active'));
-						// Add active class to clicked tab
-						tab.classList.add('active');
-
-						const filterValue = tab.getAttribute('data-filter');
-
-						cards.forEach(card => {
-							const category = card.getAttribute('data-category');
-							if (filterValue === 'all' || category === filterValue) {
-								card.style.display = 'block';
-								// Subtle fade-in animation trigger
-								card.style.opacity = '0';
-								setTimeout(() => {
-									card.style.opacity = '1';
-									card.style.transition = 'opacity 0.4s ease';
-								}, 50);
-							} else {
-								card.style.display = 'none';
-							}
-						});
-					});
-				});
-			});
-		</script>
-	</body>
+    <footer>
+      <a href="index.html">← back home</a>
+    </footer>
+  </main>
+</body>
 </html>
