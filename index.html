@@ -1,148 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-		<title>Daniel Zheng | Software Engineer</title>
-		<meta name="description" content="Personal portfolio of Daniel Zheng, a Software Engineer at Google. Explore projects, photography, and UMich CS guides." />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="stylesheet" href="style.css" />
-	</head>
-	<body>
-		<!-- Sticky Header -->
-		<header class="header">
-			<nav class="nav-container">
-				<a href="index.html" class="nav-logo" id="nav-logo">Daniel Zheng</a>
-				<div class="nav-links">
-					<a href="#projects" class="nav-link">Projects</a>
-					<a href="photos.html" class="nav-link">Photography</a>
-					<a href="umich.html" class="nav-link">UMich CS Guide</a>
-				</div>
-			</nav>
-		</header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daniel Zheng</title>
+  <meta name="description" content="Daniel Zheng — Systems software engineer in San Francisco. Android storage, Linux filesystems, bootloaders, and OTA infrastructure." />
+  <style>
+    :root {
+      --bg: #111213;
+      --fg: #d4d4d2;
+      --muted: #707370;
+      --rule: #232524;
+      --accent: #8fa98f;
+    }
 
-		<!-- Main Container -->
-		<main class="container">
-			<!-- Hero Section -->
-			<section class="hero">
-				<div class="hero-content">
-					<span class="hero-meta">Welcome to my space</span>
-					<h1 class="hero-title">Hey, I'm <span class="gradient-text">Daniel Zheng</span></h1>
-					<p class="hero-subtitle">Software Engineer @ Google</p>
-					<p class="hero-bio">
-						I build high-performance, elegant systems and explore the intersection of backend engineering, computer science education, and visual media. Alum of the University of Michigan.
-					</p>
-					<div class="btn-group">
-						<a href="#projects" class="btn btn-primary">
-							<span>View Projects</span>
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-						</a>
-						<a href="photos.html" class="btn btn-secondary">See Photography</a>
-					</div>
-				</div>
-				<div class="hero-image-container">
-					<div class="profile-card">
-						<img class="profile-img" src="propic.jpg" alt="Daniel Zheng profile photo" loading="eager" />
-					</div>
-				</div>
-			</section>
+    [data-theme="light"] {
+      --bg: #f6f5f0;
+      --fg: #1f201e;
+      --muted: #72746f;
+      --rule: #e2e0d8;
+      --accent: #3d6347;
+    }
 
-			<!-- Projects Section -->
-			<section id="projects" class="section">
-				<h2>Featured <span class="gradient-text">Projects</span></h2>
-				<div class="project-grid">
-					<!-- Project 1 -->
-					<div class="project-card">
-						<div class="project-icon">
-							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-						</div>
-						<h3 class="project-title">Autograde Scaler</h3>
-						<p class="project-desc">
-							A high-concurrency auto-grading subsystem built to scale computing resources dynamically for university programming assignments.
-						</p>
-						<div class="project-tags">
-							<span class="project-tag">Go</span>
-							<span class="project-tag">Docker</span>
-							<span class="project-tag">gRPC</span>
-							<span class="project-tag">AWS</span>
-						</div>
-						<a href="#" class="project-link">
-							<span>Explore Project</span>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-						</a>
-					</div>
+    * { box-sizing: border-box; }
 
-					<!-- Project 2 -->
-					<div class="project-card">
-						<div class="project-icon">
-							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-						</div>
-						<h3 class="project-title">Aether Graphics Engine</h3>
-						<p class="project-desc">
-							A lightweight real-time graphics rendering engine demonstrating custom shaders, lighting pipelines, and mesh loading structures.
-						</p>
-						<div class="project-tags">
-							<span class="project-tag">C++</span>
-							<span class="project-tag">OpenGL</span>
-							<span class="project-tag">GLSL</span>
-							<span class="project-tag">CMake</span>
-						</div>
-						<a href="#" class="project-link">
-							<span>Explore Project</span>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-						</a>
-					</div>
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
 
-					<!-- Project 3 -->
-					<div class="project-card">
-						<div class="project-icon">
-							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-						</div>
-						<h3 class="project-title">Personal Portal</h3>
-						<p class="project-desc">
-							An ultra-performant, responsive web application serving as a central hub for my professional work, photos, and academic resources.
-						</p>
-						<div class="project-tags">
-							<span class="project-tag">HTML5</span>
-							<span class="project-tag">CSS3</span>
-							<span class="project-tag">Vanilla JS</span>
-						</div>
-						<a href="#" class="project-link">
-							<span>Explore Project</span>
-							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-						</a>
-					</div>
-				</div>
-			</section>
+    main {
+      max-width: 60ch;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 5rem;
+    }
 
-			<!-- Guides and Photography section -->
-			<section class="section">
-				<h2>Explore <span class="gradient-text">More</span></h2>
-				<div class="project-grid">
-					<div class="project-card">
-						<h3 class="project-title">Photography</h3>
-						<p class="project-desc">Explore a curated gallery of high-resolution architectural, urban, and landscape photography captured from my travels.</p>
-						<a href="photos.html" class="btn btn-secondary" style="width: fit-content;">Open Gallery</a>
-					</div>
-					<div class="project-card">
-						<h3 class="project-title">UMich CS Guide</h3>
-						<p class="project-desc">A survival manual and roadmap featuring advice, difficulty ratings, and strategy logs for EECS courses at UMich.</p>
-						<a href="umich.html" class="btn btn-secondary" style="width: fit-content;">Open Guide</a>
-					</div>
-				</div>
-			</section>
-		</main>
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.75rem;
+    }
 
-		<!-- Footer -->
-		<footer class="footer">
-			<div class="footer-content container">
-				<div class="footer-socials">
-					<a href="https://www.linkedin.com/in/dbzheng/" class="footer-social-link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-					<a href="2023-resume.pdf" class="footer-social-link" target="_blank">Resume</a>
-					<a href="mailto:danielbzheng@gmail.com" class="footer-social-link">Email</a>
-				</div>
-				<p class="footer-copyright">&copy; 2026 Daniel Zheng. Crafted with code.</p>
-			</div>
-		</footer>
-	</body>
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .prompt {
+      color: var(--accent);
+      margin-right: 0.5ch;
+    }
+
+    .nav {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .nav a {
+      color: var(--muted);
+      border-bottom: none;
+    }
+
+    .nav a:hover { color: var(--fg); }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    button:hover { color: var(--fg); }
+
+    p { margin: 0 0 1.15rem; }
+    p:last-child { margin-bottom: 0; }
+
+    .muted { color: var(--muted); }
+
+    section {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--muted);
+      text-transform: lowercase;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.2rem 1.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    li:last-child { margin-bottom: 0; }
+
+    li .title { font-weight: 500; }
+
+    li .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    li .desc {
+      grid-column: 1 / -1;
+      color: var(--muted);
+    }
+
+    a {
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .sublinks {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .sublinks a { width: fit-content; }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    footer {
+      margin-top: 4rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span class="prompt">~</span>daniel zheng</h1>
+      <div class="nav">
+        <a href="photos.html">photos</a>
+        <a href="umich.html">umich</a>
+        <button id="toggle">[light]</button>
+      </div>
+    </header>
+
+    <p>
+      Systems software engineer in San Francisco. Currently at Google working on
+      Android storage, Linux filesystems, bootloaders, and OTA infrastructure.
+    </p>
+    <p class="muted">
+      C++, Rust, Linux, F2FS, dm-snapshot, UEFI / U-Boot.
+    </p>
+
+    <section>
+      <h2>android</h2>
+      <p>
+        At Google (2022–present), I architect and optimize low-level Android storage,
+        update, and bootloader systems — including Dynamic Android Partitions 2.0
+        (presented at
+        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noreferrer">Linux Plumbers Conference 2026</a>),
+        Virtual A/B &amp;
+        <a href="https://r.android.com/3044532" target="_blank" rel="noreferrer">COW v3</a>
+        OTA streaming, high-throughput
+        <a href="https://r.android.com/2725774" target="_blank" rel="noreferrer">fastboot</a>/libsparse
+        USB flashing, Rust liblp &amp; U-Boot UEFI protocols
+        (<a href="https://r.android.com/4021466" target="_blank" rel="noreferrer">boot control</a>,
+        <a href="https://r.android.com/4026089" target="_blank" rel="noreferrer">fastboot</a>,
+        <a href="https://r.android.com/4034926" target="_blank" rel="noreferrer">AVB</a>),
+        and
+        <a href="https://r.android.com/2635464" target="_blank" rel="noreferrer">de-bloating</a>
+        the C++ OTA stack.
+      </p>
+      <div class="sublinks">
+        <a href="https://lpc.events/event/20/contributions/2562/" target="_blank" rel="noreferrer">talk: Android GBL + Dynamic Partitions 2.0 (LPC 2026) →</a>
+        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noreferrer">aosp: merged open-source changes →</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>projects</h2>
+      <ul>
+        <li>
+          <a class="title" href="https://github.com/zbw182/ota-analyzer" target="_blank" rel="noreferrer">ota-analyzer</a>
+          <span class="meta">github</span>
+          <span class="desc">frontend for inspecting the contents of an android OTA package</span>
+        </li>
+        <li>
+          <a class="title" href="https://github.com/zbw182/ota-dump" target="_blank" rel="noreferrer">ota-dump</a>
+          <span class="meta">github</span>
+          <span class="desc">dump android OTA packages into structured json</span>
+        </li>
+        <li>
+          <a class="title" href="https://github.com/zbw182/zettelkasten-cli" target="_blank" rel="noreferrer">zettelkasten-cli</a>
+          <span class="meta">github</span>
+          <span class="desc">plain-text CLI for managing markdown zettelkasten notes</span>
+        </li>
+        <li>
+          <span class="title">agent-hub</span>
+          <span class="meta">2026</span>
+          <span class="desc">remote coding agent workflows over tailscale, mosh, and tmux</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>background</h2>
+      <ul>
+        <li>
+          <span class="title">Google</span>
+          <span class="meta">2022 – present</span>
+          <span class="desc">Software Engineer III · San Francisco, CA</span>
+        </li>
+        <li>
+          <span class="title">University of Michigan</span>
+          <span class="meta">2022</span>
+          <span class="desc">B.S. Computer Science, Japanese Minor · Honors</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>elsewhere</h2>
+      <div class="links">
+        <a href="https://github.com/zbw182" target="_blank" rel="noreferrer">github</a>
+        <a href="https://www.linkedin.com/in/dbzheng" target="_blank" rel="noreferrer">linkedin</a>
+        <a href="https://android-review.googlesource.com/q/owner:zhengdaniel@google.com+status:merged" target="_blank" rel="noreferrer">aosp gerrit</a>
+        <a href="resume.pdf" target="_blank" rel="noreferrer">resume</a>
+        <a href="mailto:dbzheng@umich.edu">email</a>
+      </div>
+    </section>
+
+    <footer>
+      danielbzheng.com
+    </footer>
+  </main>
+
+  <script>
+    const btn = document.getElementById('toggle');
+    btn.addEventListener('click', () => {
+      const light = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.setAttribute('data-theme', light ? 'dark' : 'light');
+      btn.textContent = light ? '[light]' : '[dark]';
+    });
+  </script>
+</body>
 </html>
