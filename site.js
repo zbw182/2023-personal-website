@@ -23,20 +23,5 @@
         applyTheme(next);
       });
     }
-
-    const filterBtns = document.querySelectorAll('.filters button');
-    const courses = document.querySelectorAll('.course-item');
-    if (filterBtns.length && courses.length) {
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const filter = btn.dataset.filter;
-          courses.forEach((c) => {
-            c.hidden = filter !== 'all' && c.dataset.category !== filter;
-          });
-        });
-      });
-    }
   });
 })();

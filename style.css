@@ -162,27 +162,3 @@ footer {
   color: var(--muted);
   font-size: 0.85rem;
 }
-
-/* Blog / course filter tabs */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.88rem;
-}
-
-.filters button.active {
-  color: var(--accent);
-}
-
-.course-item[hidden] {
-  display: none;
-}
-
-.course-tip {
-  grid-column: 1 / -1;
-  color: var(--fg);
-  font-size: 0.9rem;
-  margin-top: 0.2rem;
-}
