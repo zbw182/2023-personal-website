@@ -48,9 +48,7 @@ h1 {
   letter-spacing: 0.01em;
 }
 
-h1 a {
-  border-bottom: none;
-}
+h1 a { border-bottom: none; }
 
 .prompt {
   color: var(--accent);
@@ -165,84 +163,7 @@ footer {
   font-size: 0.85rem;
 }
 
-/* Photos */
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-}
-
-.photo-item {
-  cursor: pointer;
-}
-
-.photo-item img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border: 1px solid var(--rule);
-  transition: border-color 0.15s ease;
-}
-
-.photo-item:hover img {
-  border-color: var(--accent);
-}
-
-.photo-label {
-  margin-top: 0.45rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10, 11, 12, 0.92);
-  padding: 2rem;
-  z-index: 100;
-}
-
-.lightbox.active { display: flex; }
-
-.lightbox-inner {
-  max-width: 90vw;
-  max-height: 85vh;
-  text-align: center;
-}
-
-.lightbox-inner img {
-  max-width: 100%;
-  max-height: 75vh;
-  border: 1px solid var(--rule);
-}
-
-.lightbox-caption {
-  margin-top: 0.75rem;
-  color: #b8bab8;
-  font-size: 0.88rem;
-}
-
-.lightbox-controls {
-  margin-top: 0.75rem;
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  font-size: 0.88rem;
-}
-
-.lightbox-controls button {
-  color: #b8bab8;
-}
-
-.lightbox-controls button:hover {
-  color: #ffffff;
-}
-
-/* UMich filter tabs */
+/* Blog / course filter tabs */
 .filters {
   display: flex;
   flex-wrap: wrap;

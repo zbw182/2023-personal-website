@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Current Dev Setup — Daniel Zheng</title>
+  <meta name="description" content="Coding over Tailscale, mosh, and tmux from Termux on a foldable, plus the core Linux CLI tools that matter in the AI era." />
+  <meta property="og:title" content="My Current Dev Setup — Daniel Zheng" />
+  <meta property="og:description" content="Coding over Tailscale, mosh, and tmux from Termux on a foldable." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://danielbzheng.com/post-setup.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111213'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='20' fill='%238fa98f'%3E~%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="site.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><a href="index.html"><span class="prompt">~</span>daniel zheng</a></h1>
+      <div class="nav">
+        <a href="blog.html" class="active">blog</a>
+        <button id="toggle">[light]</button>
+      </div>
+    </header>
+
+    <p><strong>my current dev setup</strong> <span class="muted">· 2026-12</span></p>
+    <p class="muted">
+      How I run a minimal Linux environment and ship code remotely — including from a foldable phone.
+    </p>
+
+    <section>
+      <h2>the architecture</h2>
+      <p>
+        My main dev environment lives on a home desktop running Ubuntu (WSL2) with
+        Tailscale installed directly inside Linux. Instead of syncing state across
+        every device, everything connects back to one machine over a private tailnet.
+      </p>
+      <p>
+        On the go, I remote in from a Galaxy Z Fold 8 Ultra using Termux. With
+        Android split-screen — Termux on one half, Chrome on the other — I can run
+        a local dev server bound to <code>0.0.0.0</code> and preview it live over
+        Tailscale without touching port-forwarding or tunnels. This site itself was
+        redesigned and deployed from that exact setup.
+      </p>
+    </section>
+
+    <section>
+      <h2>why it works now</h2>
+      <p>
+        Coding on a phone used to be painful because manual syntax entry on a small
+        keyboard is slow. With AI coding agents running inside persistent terminal
+        sessions, the bottleneck shifts from typing boilerplate to directing work,
+        reading diffs, and verifying output — which fits a foldable surprisingly well.
+      </p>
+    </section>
+
+    <section>
+      <h2>core cli tools</h2>
+      <p class="muted">
+        Skipping the 20-tool Linux-rice rabbit hole — just the essentials that earn their keep:
+      </p>
+      <ul>
+        <li>
+          <span class="title">tmux + mosh</span>
+          <span class="meta">sessions</span>
+          <span class="desc">persistent panes and roaming UDP connections that survive phone sleep and Wi-Fi/5G handoffs</span>
+        </li>
+        <li>
+          <span class="title">lazygit + delta</span>
+          <span class="meta">git</span>
+          <span class="desc">fast hunk-level review, staging, and rollbacks with clean syntax-highlighted diffs</span>
+        </li>
+        <li>
+          <span class="title">neovim</span>
+          <span class="meta">editor</span>
+          <span class="desc">fast modal editing over SSH with minimal startup overhead</span>
+        </li>
+        <li>
+          <span class="title">fzf + rg + fd + zoxide</span>
+          <span class="meta">navigation</span>
+          <span class="desc">instant fuzzy picking, directory jumping, and fast search for both me and CLI agents</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>notes &amp; plain text</h2>
+      <p>
+        Everything else stays in plain-text Markdown — a flat Zettelkasten vault
+        synced via Git and queried with
+        <a href="https://github.com/zbw182/zettelkasten-cli" target="_blank" rel="noopener noreferrer">zettelkasten-cli</a>.
+        Small tools, plain files, zero lock-in.
+      </p>
+    </section>
+
+    <footer>
+      <a href="blog.html">← all posts</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel Photography Setup — Daniel Zheng</title>
+  <meta name="description" content="My hybrid travel photo & video kit (Sony α1 II, FX5, Shimoda Action X v3) and fast RAW culling workflow with Koma." />
+  <meta property="og:title" content="Travel Photography Setup — Daniel Zheng" />
+  <meta property="og:description" content="My hybrid travel photo & video kit and fast RAW culling workflow with Koma." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://danielbzheng.com/post-travel-photo.html" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111213'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-size='20' fill='%238fa98f'%3E~%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="site.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><a href="index.html"><span class="prompt">~</span>daniel zheng</a></h1>
+      <div class="nav">
+        <a href="blog.html" class="active">blog</a>
+        <button id="toggle">[light]</button>
+      </div>
+    </header>
+
+    <p><strong>travel photography &amp; video setup</strong> <span class="muted">· 2026-12</span></p>
+    <p class="muted">
+      A hybrid Sony stills + video kit for city and night travel, paired with a fast non-destructive culling workflow.
+    </p>
+
+    <section>
+      <h2>bodies</h2>
+      <ul>
+        <li>
+          <span class="title">Sony α1 II</span>
+          <span class="meta">stills</span>
+          <span class="desc">50MP stacked sensor with APS-C crop mode mapped to a custom button — turns a 35mm into ~52mm (21MP) on the fly</span>
+        </li>
+        <li>
+          <span class="title">Sony FX5</span>
+          <span class="meta">video</span>
+          <span class="desc">dedicated cinema body shooting open-gate RAW for maximum dynamic range and flexible reframing in low-light street and nightlife footage</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>lenses</h2>
+      <ul>
+        <li>
+          <span class="title">Sony FE 16–35mm f/2.8 GM II</span>
+          <span class="meta">wide zoom</span>
+          <span class="desc">architecture, landscapes, and tight city alleys</span>
+        </li>
+        <li>
+          <span class="title">35mm prime</span>
+          <span class="meta">walkaround</span>
+          <span class="desc">everyday street and ambient night portraits where the background still reads</span>
+        </li>
+        <li>
+          <span class="title">Sony FE 16mm f/1.8</span>
+          <span class="meta">ultralight wide</span>
+          <span class="desc">compact fast wide for handheld night shooting and vlogging on the FX5</span>
+        </li>
+        <li>
+          <span class="title">Tamron 70–180mm f/2.8 G2</span>
+          <span class="meta">telephoto</span>
+          <span class="desc">compact telephoto compression and isolated city bokeh without 70–200 bulk</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>bag &amp; accessories</h2>
+      <ul>
+        <li>
+          <span class="title">Shimoda Action X v3 30L</span>
+          <span class="meta">pack</span>
+          <span class="desc">paired with the Medium Mirrorless v2 core unit — fits the hybrid kit and still leaves room for travel layers</span>
+        </li>
+        <li>
+          <span class="title">SmallRig RM 40C</span>
+          <span class="meta">lighting</span>
+          <span class="desc">pocket RGB LED for subtle fill or gelled night-portrait accents</span>
+        </li>
+        <li>
+          <span class="title">DJI RS 4 Mini</span>
+          <span class="meta">stabilizer</span>
+          <span class="desc">compact gimbal for smooth night movement when shooting video</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>culling &amp; film looks with koma</h2>
+      <p>
+        Most travel shoots stall at the culling step — importing thousands of 50MP
+        Sony <code>.ARW</code> files into Lightroom just to pick 40 keepers is painfully slow.
+      </p>
+      <p>
+        To fix that, I built
+        <a href="https://github.com/zbw182/koma" target="_blank" rel="noopener noreferrer">Koma</a>,
+        a lightweight macOS app that reads the camera's full-size embedded JPEG
+        straight out of RAW files using <code>libjpeg-turbo</code>. I can browse at
+        100% zoom instantly, check focus peaking, preview GPU-accelerated
+        <code>.cube</code> 3D LUT film looks, and copy only my tagged picks with
+        Lightroom-compatible <code>.xmp</code> sidecars — never touching the original RAWs.
+      </p>
+    </section>
+
+    <section>
+      <h2>backup</h2>
+      <p>
+        Keep originals intact on memory cards until home, cull picks on a MacBook at
+        night, and archive everything onto my home NAS once back on fast Wi-Fi.
+      </p>
+    </section>
+
+    <footer>
+      <a href="blog.html">← all posts</a>
+    </footer>
+  </main>
+</body>
+</html>
