@@ -1,0 +1,11 @@
+/blog.html             /blog/              301
+/umich                 /blog/umich/        301
+/umich.html            /blog/umich/        301
+/post-umich            /blog/umich/        301
+/post-umich.html       /blog/umich/        301
+/post-setup            /blog/setup/        301
+/post-setup.html       /blog/setup/        301
+/post-travel-photo     /blog/travel-photo/ 301
+/post-travel-photo.html /blog/travel-photo/ 301
+/photos                /                   301
+/photos.html           /                   301
