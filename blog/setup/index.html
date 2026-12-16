@@ -55,6 +55,32 @@
     </section>
 
     <section>
+      <h2>working at 35,000 feet</h2>
+      <p>
+        Interactive SSH — and even <code>mosh</code> once you're inside a full-screen
+        terminal UI — still breaks down on geostationary airplane Wi-Fi. At 600–800ms
+        round-trip latency over the Pacific, every keystroke drags, and switching to
+        a mobile chat UI like Telegram feels clunky with a physical keyboard.
+      </p>
+      <p>
+        Mid-flight from SFO to Taipei, I flipped the architecture: instead of
+        streaming a remote TUI, I run <code>tmux</code> locally inside Termux and
+        talk to my home desktop through a lightweight CLI wrapper (<code>ask</code> +
+        <code>agy-chat</code>). Keystrokes stay 100% local at zero latency; hitting
+        Enter sends the whole prompt in one persistent <code>ControlMaster</code> SSH
+        call over Tailscale (on a dedicated key-only port so it never triggers
+        browser re-auth), tracks a remote session ID per pane, and renders the reply
+        locally with Python <code>rich</code> for full Markdown and syntax-highlighted
+        code blocks.
+      </p>
+      <p>
+        Each local <code>tmux</code> pane becomes a zero-lag parallel agent session
+        backed by my desktop at home — and this section itself was built, debugged,
+        and shipped from airplane Wi-Fi over the Pacific.
+      </p>
+    </section>
+
+    <section>
       <h2>core cli tools</h2>
       <p class="muted">
         Skipping the 20-tool Linux-rice rabbit hole — just the essentials that earn their keep:
