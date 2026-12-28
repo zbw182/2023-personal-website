@@ -695,19 +695,18 @@
     return bestIdx;
   }
 
-  // Ultra-forgiving Word Hunt swipe hit-test:
-  // - Diagonal neighbors trigger right as you cross the 4-way corner (62% cell pitch magnet)
-  // - Orthogonal neighbors trigger right as you enter the tile (44% cell pitch), leaving a wide diagonal lane
-  // - Direction-aware: if moving clearly diagonally past the current tile, immediately snaps diagonal!
+  // Strict-proximity Word Hunt swipe hit-test (zero teleporting):
+  // - Only ever triggers an unvisited 8-way neighbor of `last` when your finger is PHYSICALLY
+  //   inside that neighbor tile's circle (diagonal: 48% cell pitch, orthogonal: 40% cell pitch).
+  // - Orthogonal circle is slightly smaller so diagonal swipes glide cleanly through the corner gap.
   function processSwipePoint(x, y) {
     if (!gridRectLocal || gridRectLocal.width <= 0 || activePath.length === 0) return false;
     const last = activePath[activePath.length - 1];
     const lastR = Math.floor(last / boardSize);
     const lastC = last % boardSize;
-    const lastPt = tileCenters[last];
     const cellPitch = gridRectLocal.width / boardSize;
-    const diagRadius = cellPitch * 0.62;
-    const orthoRadius = cellPitch * 0.44;
+    const diagRadius = cellPitch * 0.48;
+    const orthoRadius = cellPitch * 0.40;
     const backRadius = cellPitch * 0.32;
 
     // 1. Backtrack into previous tile
@@ -720,30 +719,7 @@
       }
     }
 
-    // 2. Direction-aware diagonal fast-snap when finger leaves current tile along a diagonal
-    const vx = x - lastPt.x;
-    const vy = y - lastPt.y;
-    const dFromLast = Math.hypot(vx, vy);
-    if (dFromLast >= cellPitch * 0.56) {
-      const ax = Math.abs(vx);
-      const ay = Math.abs(vy);
-      if (ax > 0 && ay > 0 && Math.max(ax, ay) / Math.min(ax, ay) <= 2.1) {
-        const dr = vy > 0 ? 1 : -1;
-        const dc = vx > 0 ? 1 : -1;
-        const nr = lastR + dr;
-        const nc = lastC + dc;
-        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
-          const dIdx = nr * boardSize + nc;
-          if (!activePath.includes(dIdx)) {
-            activePath.push(dIdx);
-            playStep(activePath.length - 1);
-            return true;
-          }
-        }
-      }
-    }
-
-    // 3. Check all 8 neighbors — diagonals get a wide 62% magnet, orthogonals 44%
+    // 2. Check all 8 direct neighbors — finger MUST be physically inside that neighbor's circle
     let bestIdx = -1;
     let bestNormDist = 1.0;
 
