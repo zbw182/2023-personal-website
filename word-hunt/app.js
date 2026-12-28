@@ -636,45 +636,60 @@
     return bestIdx;
   }
 
-  // Zero-dead-zone cell hit-test with slight corner chamfer so diagonal swipes stay clean
-  function hitTestSwipeCell(x, y) {
-    if (!gridRectLocal || gridRectLocal.width <= 0) return -1;
-    const cellW = gridRectLocal.width / boardSize;
-    const cellH = gridRectLocal.height / boardSize;
-    const gx = (x - gridRectLocal.left) / cellW;
-    const gy = (y - gridRectLocal.top) / cellH;
-    const col = Math.floor(gx);
-    const row = Math.floor(gy);
-    if (col < 0 || col >= boardSize || row < 0 || row >= boardSize) return -1;
-
-    // Normalized offset from cell center in [-0.5, 0.5]
-    const dx = Math.abs(gx - (col + 0.5));
-    const dy = Math.abs(gy - (row + 0.5));
-    // Octagonal chamfer: orthogonal crossing (dx=0.5, dy=0 -> 0.5 <= 0.72) triggers IMMEDIATELY
-    // while the extreme corner tip (dx=0.45, dy=0.45 -> 0.90 > 0.72) lets diagonal swipes pass cleanly
-    if (dx + dy > 0.72) return -1;
-    return row * boardSize + col;
-  }
-
+  // Wide diagonal-friendly hit-test:
+  // - Generous capture on diagonal neighbors (46% of cell pitch)
+  // - Tighter inner circle on orthogonal neighbors (36% of cell pitch) so sloppy diagonal swipes
+  //   glide straight through the corner gap without ever clipping an orthogonal tile!
   function processSwipePoint(x, y) {
-    const idx = hitTestSwipeCell(x, y);
-    if (idx === -1) return false;
+    if (!gridRectLocal || gridRectLocal.width <= 0 || activePath.length === 0) return false;
     const last = activePath[activePath.length - 1];
-    if (idx === last) return false;
+    const lastR = Math.floor(last / boardSize);
+    const lastC = last % boardSize;
+    const cellPitch = gridRectLocal.width / boardSize;
+    const diagRadius = cellPitch * 0.46;
+    const orthoRadius = cellPitch * 0.36;
+    const backRadius = cellPitch * 0.30;
 
-    // Backtrack 1 tile cleanly when moving back into the previous tile's center
-    if (activePath.length >= 2 && idx === activePath[activePath.length - 2]) {
-      const dPrev = Math.hypot(x - tileCenters[idx].x, y - tileCenters[idx].y);
-      if (dPrev <= tileRadius * 0.72) {
+    // 1. Check backtrack into previous tile first
+    if (activePath.length >= 2) {
+      const prev = activePath[activePath.length - 2];
+      const dPrev = Math.hypot(x - tileCenters[prev].x, y - tileCenters[prev].y);
+      if (dPrev <= backRadius) {
         activePath.pop();
         playStep(activePath.length - 1);
         return true;
       }
-      return false;
     }
 
-    if (!activePath.includes(idx) && isAdjacent(last, idx)) {
-      activePath.push(idx);
+    // 2. Check all 8 neighbors — prioritize the closest qualifying neighbor
+    let bestIdx = -1;
+    let bestNormDist = 1.0;
+
+    for (let dr = -1; dr <= 1; dr++) {
+      const nr = lastR + dr;
+      if (nr < 0 || nr >= boardSize) continue;
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nc = lastC + dc;
+        if (nc < 0 || nc >= boardSize) continue;
+        const nIdx = nr * boardSize + nc;
+        if (activePath.includes(nIdx)) continue;
+
+        const isDiag = dr !== 0 && dc !== 0;
+        const limit = isDiag ? diagRadius : orthoRadius;
+        const d = Math.hypot(x - tileCenters[nIdx].x, y - tileCenters[nIdx].y);
+        if (d <= limit) {
+          const norm = d / limit;
+          if (norm < bestNormDist) {
+            bestNormDist = norm;
+            bestIdx = nIdx;
+          }
+        }
+      }
+    }
+
+    if (bestIdx !== -1) {
+      activePath.push(bestIdx);
       playStep(activePath.length - 1);
       return true;
     }
