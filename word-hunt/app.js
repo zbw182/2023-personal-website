@@ -141,7 +141,6 @@
     osc.connect(gain).connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.07);
-    if (navigator.vibrate) navigator.vibrate(7);
   }
 
   function playValid(len) {
@@ -276,6 +275,7 @@
   let tileEls = [];
   let tileCenters = [];
   let stageRectCache = null;
+  let gridRectLocal = null;
   let tileRadius = 28;
   let activePath = [];
   let pointerId = null;
@@ -331,6 +331,13 @@
 
   function measureTiles() {
     stageRectCache = boardStage.getBoundingClientRect();
+    const gRect = gridEl.getBoundingClientRect();
+    gridRectLocal = {
+      left: gRect.left - stageRectCache.left,
+      top: gRect.top - stageRectCache.top,
+      width: gRect.width,
+      height: gRect.height
+    };
     tileCenters = tileEls.map((el) => {
       const r = el.getBoundingClientRect();
       return {
@@ -340,8 +347,7 @@
       };
     });
     if (tileCenters.length) {
-      // 48% radius feels instant when entering a tile while preserving clean diagonal corridors
-      tileRadius = tileCenters[0].w * 0.48;
+      tileRadius = tileCenters[0].w * 0.52;
     }
   }
   window.addEventListener("resize", measureTiles);
@@ -486,12 +492,12 @@
     };
   }
 
-  function hitTestLocal(x, y, maxDist) {
-    let bestIdx = -1;
-    let bestDist = maxDist;
+  function nearestTileIndex(x, y) {
+    let bestIdx = 0;
+    let bestDist = Infinity;
     for (let i = 0; i < tileCenters.length; i++) {
       const d = Math.hypot(x - tileCenters[i].x, y - tileCenters[i].y);
-      if (d <= bestDist) {
+      if (d < bestDist) {
         bestDist = d;
         bestIdx = i;
       }
@@ -499,16 +505,36 @@
     return bestIdx;
   }
 
+  // Zero-dead-zone cell hit-test with slight corner chamfer so diagonal swipes stay clean
+  function hitTestSwipeCell(x, y) {
+    if (!gridRectLocal || gridRectLocal.width <= 0) return -1;
+    const cellW = gridRectLocal.width / boardSize;
+    const cellH = gridRectLocal.height / boardSize;
+    const gx = (x - gridRectLocal.left) / cellW;
+    const gy = (y - gridRectLocal.top) / cellH;
+    const col = Math.floor(gx);
+    const row = Math.floor(gy);
+    if (col < 0 || col >= boardSize || row < 0 || row >= boardSize) return -1;
+
+    // Normalized offset from cell center in [-0.5, 0.5]
+    const dx = Math.abs(gx - (col + 0.5));
+    const dy = Math.abs(gy - (row + 0.5));
+    // Octagonal chamfer: orthogonal crossing (dx=0.5, dy=0 -> 0.5 <= 0.72) triggers IMMEDIATELY
+    // while the extreme corner tip (dx=0.45, dy=0.45 -> 0.90 > 0.72) lets diagonal swipes pass cleanly
+    if (dx + dy > 0.72) return -1;
+    return row * boardSize + col;
+  }
+
   function processSwipePoint(x, y) {
-    const idx = hitTestLocal(x, y, tileRadius);
+    const idx = hitTestSwipeCell(x, y);
     if (idx === -1) return false;
     const last = activePath[activePath.length - 1];
     if (idx === last) return false;
 
-    // Backtrack 1 tile cleanly (slightly tighter radius so diagonal turns don't accidentally backtrack)
+    // Backtrack 1 tile cleanly when moving back into the previous tile's center
     if (activePath.length >= 2 && idx === activePath[activePath.length - 2]) {
       const dPrev = Math.hypot(x - tileCenters[idx].x, y - tileCenters[idx].y);
-      if (dPrev <= tileRadius * 0.78) {
+      if (dPrev <= tileRadius * 0.72) {
         activePath.pop();
         playStep(activePath.length - 1);
         return true;
@@ -526,12 +552,14 @@
 
   function onPointerDown(e) {
     if (!playing || pointerId !== null) return;
-    measureTiles();
+    if (!stageRectCache || !tileCenters.length) measureTiles();
     const pt = toStageCoords(e.clientX, e.clientY);
-    const idx = hitTestLocal(pt.x, pt.y, tileRadius * 1.18);
-    if (idx === -1) return;
+    // Anywhere on the board immediately snaps to the closest tile — zero dead clicks!
+    const idx = nearestTileIndex(pt.x, pt.y);
     pointerId = e.pointerId;
-    boardStage.setPointerCapture(pointerId);
+    try {
+      boardStage.setPointerCapture(pointerId);
+    } catch {}
     fingerPos = pt;
     lastFingerPos = pt;
     activePath = [idx];
@@ -548,7 +576,7 @@
       const pt = toStageCoords(samples[s].clientX, samples[s].clientY);
       if (lastFingerPos) {
         const dist = Math.hypot(pt.x - lastFingerPos.x, pt.y - lastFingerPos.y);
-        const steps = Math.max(1, Math.ceil(dist / 10));
+        const steps = Math.max(1, Math.ceil(dist / 8));
         for (let k = 1; k <= steps; k++) {
           const t = k / steps;
           const ix = lastFingerPos.x + (pt.x - lastFingerPos.x) * t;
@@ -568,6 +596,10 @@
       scheduleLineDraw();
     }
   }
+
+  // Prevent browser gesture hijack on mobile touchscreens
+  boardStage.addEventListener("touchstart", (e) => { if (playing) e.preventDefault(); }, { passive: false });
+  boardStage.addEventListener("touchmove", (e) => { if (playing) e.preventDefault(); }, { passive: false });
 
   function onPointerUp(e) {
     if (e.pointerId !== pointerId) return;
