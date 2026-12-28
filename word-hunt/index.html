@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#264f29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Word Hunt</title>
+<style>
+  :root {
+    --bg-top: #376f3a;
+    --bg-mid: #2b592e;
+    --bg-bot: #1e4221;
+    --tray-bg: rgba(16, 39, 19, 0.72);
+    --tray-border: rgba(255, 255, 255, 0.14);
+    --tile-top: #f7dfb4;
+    --tile-bot: #e3b878;
+    --tile-lip: #a5773f;
+    --tile-ink: #1d140a;
+    --valid-top: #9df48d;
+    --valid-bot: #5fd64e;
+    --valid-lip: #368d2a;
+    --dup-top: #ffe48a;
+    --dup-bot: #f2be3d;
+    --dup-lip: #b48315;
+    --sel-top: #fff5d6;
+    --sel-bot: #f6dc9c;
+    --sel-lip: #b89452;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito", "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    background: radial-gradient(circle at 50% 25%, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+  }
+
+  /* Subtle botanical leaf wallpaper matching GamePigeon Word Hunt */
+  .leaf-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.14;
+    background-image:
+      radial-gradient(ellipse 140px 55px at 8% 12%, #8be082 0%, transparent 70%),
+      radial-gradient(ellipse 160px 60px at 92% 18%, #7ad173 0%, transparent 70%),
+      radial-gradient(ellipse 180px 70px at 14% 88%, #7ad173 0%, transparent 70%),
+      radial-gradient(ellipse 150px 60px at 88% 85%, #8be082 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  .leaf-svg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.11;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 460px;
+    height: 100%;
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  }
+
+  /* Header HUD */
+  .hud {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 38, 18, 0.65);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(6px);
+  }
+
+  .stat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(235, 250, 228, 0.72);
+  }
+  .stat-value {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    line-height: 1.1;
+  }
+
+  .timer-pill {
+    background: linear-gradient(180deg, #1b3d1e 0%, #112a13 100%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    padding: 6px 14px;
+    font-size: 24px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+    transition: color 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .timer-pill.urgent {
+    color: #ff6b6b;
+    border-color: rgba(255, 107, 107, 0.75);
+    animation: pulseUrgent 0.6s infinite alternate;
+  }
+  @keyframes pulseUrgent {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.93); }
+
+  /* Floating Word Preview Pill */
+  .preview-wrap {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 6px 0;
+  }
+
+  .word-pill {
+    min-height: 38px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+    transition: opacity 0.1s, transform 0.1s, background 0.1s, color 0.1s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+  }
+  .word-pill.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .word-pill.typing {
+    background: #fff8e6;
+    color: #24190c;
+  }
+  .word-pill.valid {
+    background: #6de05c;
+    color: #0e2e0a;
+  }
+  .word-pill.duplicate {
+    background: #f5c542;
+    color: #352503;
+  }
+  .word-pill .pts-tag {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.14);
+  }
+
+  /* Board Container */
+  .board-stage {
+    position: relative;
+    width: min(92vw, 390px);
+    height: min(92vw, 390px);
+    max-height: 54vh;
+    max-width: 54vh;
+    background: var(--tray-bg);
+    border: 3px solid var(--tray-border);
+    border-radius: 26px;
+    padding: 12px;
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.42),
+      inset 0 3px 10px rgba(0, 0, 0, 0.45);
+    touch-action: none;
+  }
+
+  .path-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .grid {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    gap: 10px;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background:
+      repeating-linear-gradient(
+        10deg,
+        rgba(165, 119, 63, 0.06) 0px,
+        rgba(165, 119, 63, 0.06) 3px,
+        transparent 3px,
+        transparent 9px
+      ),
+      linear-gradient(180deg, var(--tile-top) 0%, var(--tile-bot) 100%);
+    box-shadow:
+      0 6px 0 var(--tile-lip),
+      0 9px 14px rgba(0, 0, 0, 0.34),
+      inset 0 2px 0 rgba(255, 255, 255, 0.55);
+    color: var(--tile-ink);
+    font-weight: 900;
+    font-size: clamp(28px, 8.5vw, 44px);
+    line-height: 1;
+    transition: transform 0.06s ease, background 0.08s ease, box-shadow 0.06s ease;
+    cursor: pointer;
+  }
+  .grid.size-5 .tile {
+    border-radius: 12px;
+    font-size: clamp(21px, 6.2vw, 32px);
+    box-shadow:
+      0 5px 0 var(--tile-lip),
+      0 7px 10px rgba(0, 0, 0, 0.32),
+      inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .tile.selected {
+    transform: translateY(3px) scale(0.97);
+    background: linear-gradient(180deg, var(--sel-top) 0%, var(--sel-bot) 100%);
+    box-shadow:
+      0 3px 0 var(--sel-lip),
+      0 0 0 2.5px rgba(255, 255, 255, 0.85),
+      inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  }
+  .tile.selected.valid {
+    background: linear-gradient(180deg, var(--valid-top) 0%, var(--valid-bot) 100%);
+    box-shadow:
+      0 3px 0 var(--valid-lip),
+      0 0 14px rgba(116, 232, 104, 0.55),
+      inset 0 2px 0 rgba(255, 255, 255, 0.65);
+  }
+  .tile.selected.duplicate {
+    background: linear-gradient(180deg, var(--dup-top) 0%, var(--dup-bot) 100%);
+    box-shadow:
+      0 3px 0 var(--dup-lip),
+      0 0 12px rgba(245, 197, 66, 0.5),
+      inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Recent Found Strip */
+  .recent-strip {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 2px;
+    scrollbar-width: none;
+  }
+  .recent-strip::-webkit-scrollbar { display: none; }
+
+  .found-chip {
+    flex: 0 0 auto;
+    background: rgba(15, 38, 18, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #e9f9e5;
+    animation: chipIn 0.18s ease-out;
+  }
+  .found-chip span {
+    color: #8df07d;
+    margin-left: 4px;
+  }
+  @keyframes chipIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Bottom Bar */
+  .bottom-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: rgba(235, 250, 228, 0.78);
+  }
+
+  .challenge-banner {
+    width: 100%;
+    text-align: center;
+    background: rgba(245, 197, 66, 0.18);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    color: #ffe89e;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    display: none;
+  }
+
+  /* Overlays (Start & Results) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(13, 33, 15, 0.86);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .overlay.hidden { display: none; }
+
+  .card {
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #2d5d31 0%, #1d4020 100%);
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 26px;
+    padding: 22px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+
+  .logo-tiles {
+    display: inline-flex;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .logo-tile {
+    width: 34px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--tile-top), var(--tile-bot));
+    box-shadow: 0 4px 0 var(--tile-lip);
+    color: var(--tile-ink);
+    font-weight: 900;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card h1 {
+    margin: 4px 0 6px;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: rgba(235, 250, 228, 0.78);
+  }
+
+  .mode-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mode-btn {
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    background: rgba(0,0,0,0.22);
+    color: rgba(255,255,255,0.85);
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: rgba(116, 232, 104, 0.24);
+    border-color: #74e868;
+    color: #fff;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #7be86b 0%, #48b93a 100%);
+    box-shadow: 0 5px 0 #2b7b21, 0 8px 18px rgba(0,0,0,0.3);
+    color: #0d2b09;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #2b7b21;
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-secondary:active { transform: scale(0.98); }
+
+  /* Results UI */
+  .score-hero {
+    font-size: 46px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin: 4px 0;
+    color: #fff;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .results-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .meta-box {
+    background: rgba(0,0,0,0.24);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 13px;
+    padding: 8px 6px;
+  }
+  .meta-box .m-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(235,250,228,0.65);
+    font-weight: 800;
+  }
+  .meta-box .m-val {
+    font-size: 17px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 8px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.2);
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border-color: rgba(255,255,255,0.35);
+  }
+
+  .word-list {
+    max-height: 210px;
+    overflow-y: auto;
+    background: rgba(11, 29, 13, 0.55);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 8px;
+    text-align: left;
+  }
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .word-row:nth-child(odd) { background: rgba(255,255,255,0.04); }
+  .word-row.is-found { color: #8df07d; }
+  .word-row .w-pts {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mini-board {
+    display: grid;
+    gap: 4px;
+    width: 144px;
+    height: 144px;
+    margin: 0 auto 10px;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(11, 29, 13, 0.65);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .mini-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: linear-gradient(180deg, var(--tile-top), var(--tile-bot));
+    color: var(--tile-ink);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .mini-cell.hl {
+    background: #74e868;
+    color: #0e2e0a;
+    transform: scale(1.06);
+  }
+  .mini-hint {
+    font-size: 11px;
+    color: rgba(235,250,228,0.68);
+    margin: -4px 0 8px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #102612;
+    border: 1.5px solid #74e868;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 40;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="leaf-bg"></div>
+<svg class="leaf-svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="#a9f09f">
+    <path d="M-20,60 C40,10 110,40 120,120 C50,130 0,100 -20,60 Z"/>
+    <path d="M420,90 C350,40 280,80 275,165 C350,165 400,135 420,90 Z"/>
+    <path d="M-30,660 C45,600 130,645 140,745 C55,755 -5,720 -30,660 Z"/>
+    <path d="M430,690 C355,630 270,670 265,765 C345,775 405,745 430,690 Z"/>
+  </g>
+</svg>
+
+<div class="app">
+  <div class="hud">
+    <div class="stat-block">
+      <div class="stat-label">Words: <span id="hudWords">0</span></div>
+      <div class="stat-value" id="hudScore">0</div>
+    </div>
+    <div class="timer-pill" id="hudTimer">1:20</div>
+    <div class="hud-right">
+      <button class="icon-btn" id="btnSound" title="Toggle Sound">🔊</button>
+      <button class="icon-btn" id="btnRestart" title="New Board">↻</button>
+    </div>
+  </div>
+
+  <div class="challenge-banner" id="challengeBanner"></div>
+
+  <div class="preview-wrap">
+    <div class="word-pill" id="wordPill">
+      <span id="wordText"></span>
+      <span class="pts-tag" id="wordPts" style="display:none"></span>
+    </div>
+  </div>
+
+  <div class="board-stage" id="boardStage">
+    <svg class="path-svg" id="pathSvg"></svg>
+    <div class="grid size-4" id="grid"></div>
+  </div>
+
+  <div class="recent-strip" id="recentStrip"></div>
+
+  <div class="bottom-bar">
+    <span id="seedLabel">Board #------</span>
+    <span id="bestLabel">Best: 0</span>
+  </div>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <div class="logo-tiles">
+      <div class="logo-tile">W</div>
+      <div class="logo-tile">O</div>
+      <div class="logo-tile">R</div>
+      <div class="logo-tile">D</div>
+    </div>
+    <h1>WORD HUNT</h1>
+    <p class="subtitle" id="startSub">Swipe letters in any direction · 80 seconds</p>
+
+    <div class="mode-row">
+      <button class="mode-btn active" data-size="4">4 × 4 Classic</button>
+      <button class="mode-btn" data-size="5">5 × 5 Big</button>
+    </div>
+
+    <button class="btn-primary" id="btnStart" disabled>Loading dictionary…</button>
+  </div>
+</div>
+
+<!-- Results Overlay -->
+<div class="overlay hidden" id="resultsOverlay">
+  <div class="card">
+    <div class="stat-label" style="font-size:12px;">TIME'S UP!</div>
+    <div class="score-hero" id="resScore">0</div>
+    <div class="subtitle" id="resBanner" style="margin-bottom:10px;"></div>
+
+    <div class="results-meta">
+      <div class="meta-box">
+        <div class="m-label">Words</div>
+        <div class="m-val" id="resWords">0</div>
+      </div>
+      <div class="meta-box">
+        <div class="m-label">Best Word</div>
+        <div class="m-val" id="resBestWord">—</div>
+      </div>
+      <div class="meta-box">
+        <div class="m-label">Possible</div>
+        <div class="m-val" id="resPossible">0</div>
+      </div>
+    </div>
+
+    <div class="mini-board" id="miniBoard"></div>
+    <div class="mini-hint" id="miniHint">Tap any word below to see its path</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="found" id="tabFound">Found (0)</button>
+      <button class="tab-btn" data-tab="missed" id="tabMissed">Missed (0)</button>
+    </div>
+    <div class="word-list" id="wordList"></div>
+
+    <button class="btn-primary" id="btnPlayAgain">PLAY AGAIN</button>
+    <button class="btn-secondary" id="btnChallenge">Challenge Friend (Same Board)</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const ROUND_SECONDS = 80;
+  const DICE_4 = [
+    "AAEEGN","ABBJOO","ACHOPS","AFFKPS",
+    "AOOTTW","CIMOTU","DEILRX","DELRVY",
+    "DISTTY","EEGHNW","EEINSU","EHRTVW",
+    "EIOSST","ELRTTY","HIMNQU","HLNNRZ"
+  ];
+  const DICE_5 = [
+    "AAAFRS","AAEEEE","AAFIRS","ADENNN","AEEEEM",
+    "AEEGMU","AEGMNN","AFIRSY","BJKQXZ","CCNSTW",
+    "CEIILT","CEILPT","CEIPST","DDLNOR","DHHLOR",
+    "DHHNOT","DHLNOR","EIIITT","EMOTTT","ENSSSU",
+    "FIPRSY","GORRVW","HIPRRY","NOOTUW","OOOTTU"
+  ];
+
+  // Exact GamePigeon Word Hunt scoring
+  function scoreWord(len) {
+    if (len < 3) return 0;
+    if (len === 3) return 100;
+    if (len === 4) return 400;
+    if (len === 5) return 800;
+    if (len === 6) return 1400;
+    if (len === 7) return 1800;
+    return 2200 + (len - 8) * 400;
+  }
+
+  // Seeded PRNG (Mulberry32)
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function randomSeed() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = "";
+    for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  // Compact Trie for instant prefix + word validation & DFS solver
+  const trieRoot = Object.create(null);
+  const dictSet = new Set();
+  let dictReady = false;
+
+  async function loadDictionary() {
+    const res = await fetch("words.txt");
+    const text = await res.text();
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const w = lines[i];
+      if (w.length < 3) continue;
+      dictSet.add(w);
+      let node = trieRoot;
+      for (let j = 0; j < w.length; j++) {
+        const ch = w[j];
+        let next = node[ch];
+        if (!next) {
+          next = Object.create(null);
+          node[ch] = next;
+        }
+        node = next;
+      }
+      node.$ = 1;
+    }
+    dictReady = true;
+    btnStart.disabled = false;
+    btnStart.textContent = challengeScore ? `BEAT ${challengeScore.toLocaleString()}!` : "PLAY";
+  }
+
+  // Web Audio Synth (wood clicks + chime + tick)
+  let audioCtx = null;
+  let soundOn = localStorage.getItem("wh_sound") !== "off";
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  const SCALE = [330, 370, 415, 494, 554, 659, 740, 831, 988];
+  function playStep(idx) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = SCALE[Math.min(idx, SCALE.length - 1)];
+    gain.gain.setValueAtTime(0.11, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.07);
+    if (navigator.vibrate) navigator.vibrate(7);
+  }
+  function playValid(len) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const base = len >= 6 ? 659 : 523;
+    [base, base * 1.25, base * 1.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      const t = ctx.currentTime + i * 0.045;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.13, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.17);
+    });
+    if (navigator.vibrate) navigator.vibrate([12, 20, 16]);
+  }
+  function playTick() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.055);
+  }
+
+  // Board generation + DFS solver
+  function buildBoardFromSeed(seed, size) {
+    const rand = mulberry32(hashSeed(seed + "_" + size));
+    const dice = (size === 5 ? DICE_5 : DICE_4).slice();
+    for (let i = dice.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [dice[i], dice[j]] = [dice[j], dice[i]];
+    }
+    return dice.map(die => {
+      const ch = die[Math.floor(rand() * die.length)];
+      return ch === "Q" ? "QU" : ch;
+    });
+  }
+
+  function solveBoard(letters, size) {
+    const foundPaths = new Map();
+    const visited = new Uint8Array(size * size);
+    const path = [];
+
+    function dfs(idx, node, str) {
+      const cell = letters[idx].toLowerCase();
+      let cur = node;
+      for (let i = 0; i < cell.length; i++) {
+        cur = cur[cell[i]];
+        if (!cur) return;
+      }
+      const nextStr = str + cell;
+      visited[idx] = 1;
+      path.push(idx);
+
+      if (cur.$ && nextStr.length >= 3 && !foundPaths.has(nextStr)) {
+        foundPaths.set(nextStr, path.slice());
+      }
+
+      if (nextStr.length < 10) {
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        for (let dr = -1; dr <= 1; dr++) {
+          const nr = r + dr;
+          if (nr < 0 || nr >= size) continue;
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nc = c + dc;
+            if (nc < 0 || nc >= size) continue;
+            const nIdx = nr * size + nc;
+            if (!visited[nIdx]) dfs(nIdx, cur, nextStr);
+          }
+        }
+      }
+
+      path.pop();
+      visited[idx] = 0;
+    }
+
+    for (let i = 0; i < letters.length; i++) {
+      dfs(i, trieRoot, "");
+    }
+    return foundPaths;
+  }
+
+  function generateRichBoard(size, fixedSeed) {
+    if (fixedSeed) {
+      const letters = buildBoardFromSeed(fixedSeed, size);
+      return { seed: fixedSeed, letters, allWords: solveBoard(letters, size) };
+    }
+    const minWords = size === 5 ? 180 : 110;
+    let best = null;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const seed = randomSeed();
+      const letters = buildBoardFromSeed(seed, size);
+      const allWords = solveBoard(letters, size);
+      if (!best || allWords.size > best.allWords.size) {
+        best = { seed, letters, allWords };
+      }
+      if (allWords.size >= minWords) return best;
+    }
+    return best;
+  }
+
+  // DOM refs
+  const gridEl = document.getElementById("grid");
+  const boardStage = document.getElementById("boardStage");
+  const pathSvg = document.getElementById("pathSvg");
+  const wordPill = document.getElementById("wordPill");
+  const wordText = document.getElementById("wordText");
+  const wordPts = document.getElementById("wordPts");
+  const hudWords = document.getElementById("hudWords");
+  const hudScore = document.getElementById("hudScore");
+  const hudTimer = document.getElementById("hudTimer");
+  const recentStrip = document.getElementById("recentStrip");
+  const seedLabel = document.getElementById("seedLabel");
+  const bestLabel = document.getElementById("bestLabel");
+  const challengeBanner = document.getElementById("challengeBanner");
+  const startOverlay = document.getElementById("startOverlay");
+  const resultsOverlay = document.getElementById("resultsOverlay");
+  const btnStart = document.getElementById("btnStart");
+  const btnPlayAgain = document.getElementById("btnPlayAgain");
+  const btnChallenge = document.getElementById("btnChallenge");
+  const btnSound = document.getElementById("btnSound");
+  const btnRestart = document.getElementById("btnRestart");
+  const toastEl = document.getElementById("toast");
+
+  // URL params for shared challenges
+  const params = new URLSearchParams(location.search);
+  let boardSize = params.get("m") === "5" ? 5 : 4;
+  let pendingSeed = params.get("s") ? params.get("s").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) : null;
+  const challengeScore = params.get("c") ? parseInt(params.get("c"), 10) : 0;
+
+  if (challengeScore > 0 && pendingSeed) {
+    challengeBanner.style.display = "block";
+    challengeBanner.textContent = `Challenge Mode · Beat ${challengeScore.toLocaleString()} pts!`;
+    document.getElementById("startSub").textContent = `Shared Board #${pendingSeed} · Beat ${challengeScore.toLocaleString()} pts!`;
+  }
+
+  // Mode buttons
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    const s = parseInt(btn.dataset.size, 10);
+    btn.classList.toggle("active", s === boardSize);
+    btn.addEventListener("click", () => {
+      boardSize = s;
+      pendingSeed = null;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  // Game state
+  let letters = [];
+  let allWords = new Map();
+  let currentSeed = "";
+  let foundWords = new Set();
+  let foundOrder = [];
+  let score = 0;
+  let timeLeft = ROUND_SECONDS;
+  let timerId = null;
+  let playing = false;
+  let tileEls = [];
+  let tileCenters = [];
+  let tileRadius = 24;
+  let activePath = [];
+  let pointerId = null;
+  let pillHideTimer = null;
+
+  function updateBestLabel() {
+    const key = "wh_best_" + boardSize;
+    const best = parseInt(localStorage.getItem(key) || "0", 10);
+    bestLabel.textContent = `Best: ${best.toLocaleString()}`;
+  }
+
+  function updateSoundBtn() {
+    btnSound.textContent = soundOn ? "🔊" : "🔇";
+  }
+  updateSoundBtn();
+  updateBestLabel();
+
+  btnSound.addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem("wh_sound", soundOn ? "on" : "off");
+    updateSoundBtn();
+  });
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  }
+
+  function renderBoard() {
+    gridEl.innerHTML = "";
+    gridEl.className = `grid size-${boardSize}`;
+    gridEl.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+    gridEl.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+    tileEls = [];
+    letters.forEach((ch, idx) => {
+      const div = document.createElement("div");
+      div.className = "tile";
+      div.textContent = ch;
+      div.dataset.idx = idx;
+      gridEl.appendChild(div);
+      tileEls.push(div);
+    });
+    requestAnimationFrame(measureTiles);
+  }
+
+  function measureTiles() {
+    const stageRect = boardStage.getBoundingClientRect();
+    tileCenters = tileEls.map(el => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - stageRect.left + r.width / 2,
+        y: r.top - stageRect.top + r.height / 2,
+        w: r.width
+      };
+    });
+    if (tileCenters.length) {
+      // ~39% radius hitbox makes diagonal swiping super clean without clipping orthogonals
+      tileRadius = tileCenters[0].w * 0.41;
+    }
+  }
+  window.addEventListener("resize", measureTiles);
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function startGame(useSeed = null) {
+    if (!dictReady) return;
+    ensureAudio();
+    const gen = generateRichBoard(boardSize, useSeed);
+    currentSeed = gen.seed;
+    letters = gen.letters;
+    allWords = gen.allWords;
+    foundWords = new Set();
+    foundOrder = [];
+    score = 0;
+    timeLeft = ROUND_SECONDS;
+    activePath = [];
+    pointerId = null;
+    playing = true;
+
+    hudWords.textContent = "0";
+    hudScore.textContent = "0";
+    hudTimer.textContent = formatTime(timeLeft);
+    hudTimer.classList.remove("urgent");
+    recentStrip.innerHTML = "";
+    seedLabel.textContent = `Board #${currentSeed}`;
+    updateBestLabel();
+    clearSelectionVisuals();
+    wordPill.className = "word-pill";
+
+    startOverlay.classList.add("hidden");
+    resultsOverlay.classList.add("hidden");
+    renderBoard();
+
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      timeLeft--;
+      hudTimer.textContent = formatTime(Math.max(0, timeLeft));
+      if (timeLeft <= 10 && timeLeft > 0) {
+        hudTimer.classList.add("urgent");
+        playTick();
+      }
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        finishGame();
+      }
+    }, 1000);
+  }
+
+  function getCurrentWord() {
+    return activePath.map(i => letters[i]).join("").toLowerCase();
+  }
+
+  function getWordState(word) {
+    if (word.length < 3) return "typing";
+    if (foundWords.has(word)) return "duplicate";
+    if (dictSet.has(word)) return "valid";
+    return "typing";
+  }
+
+  function updateSelectionVisuals() {
+    const word = getCurrentWord();
+    const state = getWordState(word);
+
+    tileEls.forEach(el => el.classList.remove("selected", "valid", "duplicate"));
+    activePath.forEach(idx => {
+      tileEls[idx].classList.add("selected");
+      if (state === "valid") tileEls[idx].classList.add("valid");
+      else if (state === "duplicate") tileEls[idx].classList.add("duplicate");
+    });
+
+    // Draw SVG connector ribbon
+    if (activePath.length >= 2) {
+      const pts = activePath.map(i => `${tileCenters[i].x.toFixed(1)},${tileCenters[i].y.toFixed(1)}`).join(" ");
+      const strokeColor =
+        state === "valid" ? "rgba(116, 232, 104, 0.85)" :
+        state === "duplicate" ? "rgba(245, 197, 66, 0.85)" :
+        "rgba(255, 108, 74, 0.82)";
+      pathSvg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />`;
+    } else {
+      pathSvg.innerHTML = "";
+    }
+
+    // Floating word pill
+    clearTimeout(pillHideTimer);
+    if (word.length > 0) {
+      wordText.textContent = word.toUpperCase();
+      if (state === "valid") {
+        wordPts.textContent = `+${scoreWord(word.length)}`;
+        wordPts.style.display = "inline";
+      } else {
+        wordPts.style.display = "none";
+      }
+      wordPill.className = `word-pill show ${state}`;
+    }
+  }
+
+  function clearSelectionVisuals() {
+    tileEls.forEach(el => el.classList.remove("selected", "valid", "duplicate"));
+    pathSvg.innerHTML = "";
+  }
+
+  function isAdjacent(a, b) {
+    const ra = Math.floor(a / boardSize), ca = a % boardSize;
+    const rb = Math.floor(b / boardSize), cb = b % boardSize;
+    return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1 && a !== b;
+  }
+
+  function hitTestTile(clientX, clientY, generous) {
+    const stageRect = boardStage.getBoundingClientRect();
+    const x = clientX - stageRect.left;
+    const y = clientY - stageRect.top;
+    const maxDist = generous ? tileRadius * 1.25 : tileRadius;
+    let bestIdx = -1;
+    let bestDist = maxDist;
+    for (let i = 0; i < tileCenters.length; i++) {
+      const dx = x - tileCenters[i].x;
+      const dy = y - tileCenters[i].y;
+      const d = Math.hypot(dx, dy);
+      if (d <= bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function onPointerDown(e) {
+    if (!playing || pointerId !== null) return;
+    measureTiles();
+    const idx = hitTestTile(e.clientX, e.clientY, true);
+    if (idx === -1) return;
+    pointerId = e.pointerId;
+    boardStage.setPointerCapture(pointerId);
+    activePath = [idx];
+    playStep(0);
+    updateSelectionVisuals();
+  }
+
+  function onPointerMove(e) {
+    if (!playing || e.pointerId !== pointerId) return;
+    const idx = hitTestTile(e.clientX, e.clientY, false);
+    if (idx === -1) return;
+    const last = activePath[activePath.length - 1];
+    if (idx === last) return;
+
+    // Backtrack 1 tile
+    if (activePath.length >= 2 && idx === activePath[activePath.length - 2]) {
+      activePath.pop();
+      playStep(activePath.length - 1);
+      updateSelectionVisuals();
+      return;
+    }
+
+    if (!activePath.includes(idx) && isAdjacent(last, idx)) {
+      activePath.push(idx);
+      playStep(activePath.length - 1);
+      updateSelectionVisuals();
+    }
+  }
+
+  function onPointerUp(e) {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    if (!playing) return;
+
+    const word = getCurrentWord();
+    const state = getWordState(word);
+    if (state === "valid") {
+      const pts = scoreWord(word.length);
+      foundWords.add(word);
+      foundOrder.unshift({ word, pts });
+      score += pts;
+      hudWords.textContent = String(foundWords.size);
+      hudScore.textContent = score.toLocaleString();
+      playValid(word.length);
+
+      const chip = document.createElement("div");
+      chip.className = "found-chip";
+      chip.innerHTML = `${word.toUpperCase()}<span>+${pts}</span>`;
+      recentStrip.prepend(chip);
+    }
+
+    activePath = [];
+    clearSelectionVisuals();
+    pillHideTimer = setTimeout(() => {
+      wordPill.className = "word-pill";
+    }, state === "valid" ? 420 : 180);
+  }
+
+  boardStage.addEventListener("pointerdown", onPointerDown);
+  boardStage.addEventListener("pointermove", onPointerMove);
+  boardStage.addEventListener("pointerup", onPointerUp);
+  boardStage.addEventListener("pointercancel", onPointerUp);
+
+  // Results Screen
+  let currentTab = "found";
+  function renderMiniBoard(highlightPath = []) {
+    const mini = document.getElementById("miniBoard");
+    mini.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+    mini.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+    mini.innerHTML = "";
+    const hlSet = new Set(highlightPath);
+    letters.forEach((ch, idx) => {
+      const d = document.createElement("div");
+      d.className = "mini-cell" + (hlSet.has(idx) ? " hl" : "");
+      d.textContent = ch;
+      mini.appendChild(d);
+    });
+  }
+
+  function renderWordList() {
+    const listEl = document.getElementById("wordList");
+    listEl.innerHTML = "";
+    const foundSorted = Array.from(foundWords).sort((a, b) => b.length - a.length || a.localeCompare(b));
+    const missedSorted = Array.from(allWords.keys())
+      .filter(w => !foundWords.has(w))
+      .sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+    const items = currentTab === "found" ? foundSorted : missedSorted.slice(0, 150);
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="padding:14px;text-align:center;color:rgba(255,255,255,0.55);font-size:13px;">None</div>`;
+      return;
+    }
+    items.forEach(w => {
+      const row = document.createElement("div");
+      row.className = "word-row" + (currentTab === "found" ? " is-found" : "");
+      row.innerHTML = `<span>${w.toUpperCase()}</span><span class="w-pts">+${scoreWord(w.length)}</span>`;
+      row.addEventListener("click", () => {
+        const p = allWords.get(w) || [];
+        renderMiniBoard(p);
+        document.getElementById("miniHint").textContent = `${w.toUpperCase()} (+${scoreWord(w.length)})`;
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  function finishGame() {
+    playing = false;
+    activePath = [];
+    pointerId = null;
+    clearSelectionVisuals();
+    wordPill.className = "word-pill";
+
+    const key = "wh_best_" + boardSize;
+    const prevBest = parseInt(localStorage.getItem(key) || "0", 10);
+    const isNewBest = score > prevBest;
+    if (isNewBest) localStorage.setItem(key, String(score));
+    updateBestLabel();
+
+    document.getElementById("resScore").textContent = score.toLocaleString();
+    document.getElementById("resWords").textContent = String(foundWords.size);
+    document.getElementById("resPossible").textContent = String(allWords.size);
+
+    const bestWord = Array.from(foundWords).sort((a, b) => b.length - a.length)[0];
+    document.getElementById("resBestWord").textContent = bestWord ? bestWord.toUpperCase() : "—";
+
+    let banner = isNewBest && score > 0 ? "New Personal Best!" : `Board #${currentSeed}`;
+    if (challengeScore > 0) {
+      banner = score > challengeScore
+        ? `You beat ${challengeScore.toLocaleString()}!`
+        : `Target was ${challengeScore.toLocaleString()} — try again!`;
+    }
+    document.getElementById("resBanner").textContent = banner;
+
+    const missedCount = Math.max(0, allWords.size - foundWords.size);
+    document.getElementById("tabFound").textContent = `Found (${foundWords.size})`;
+    document.getElementById("tabMissed").textContent = `Missed (${missedCount})`;
+
+    currentTab = "found";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "found"));
+    renderMiniBoard([]);
+    document.getElementById("miniHint").textContent = "Tap any word below to see its path";
+    renderWordList();
+    resultsOverlay.classList.remove("hidden");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderWordList();
+    });
+  });
+
+  btnStart.addEventListener("click", () => startGame(pendingSeed));
+  btnPlayAgain.addEventListener("click", () => {
+    pendingSeed = null;
+    challengeBanner.style.display = "none";
+    startGame(null);
+  });
+  btnRestart.addEventListener("click", () => {
+    if (!dictReady) return;
+    pendingSeed = null;
+    challengeBanner.style.display = "none";
+    startGame(null);
+  });
+
+  btnChallenge.addEventListener("click", async () => {
+    const url = `${location.origin}${location.pathname}?s=${currentSeed}&m=${boardSize}&c=${score}`;
+    const msg = `Beat my ${score.toLocaleString()} on Word Hunt! ${url}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Word Hunt Challenge", text: `Beat my ${score.toLocaleString()} on Word Hunt!`, url }); return; } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Challenge link copied!");
+    } catch {
+      showToast(url);
+    }
+  });
+
+  loadDictionary();
+})();
+</script>
+</body>
+</html>
