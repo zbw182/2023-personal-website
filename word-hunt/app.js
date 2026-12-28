@@ -73,7 +73,136 @@
   const btnChallenge = document.getElementById("btnChallenge");
   const btnSound = document.getElementById("btnSound");
   const btnRestart = document.getElementById("btnRestart");
+  const btnLeaderboard = document.getElementById("btnLeaderboard");
+  const btnStartLeaderboard = document.getElementById("btnStartLeaderboard");
+  const btnCloseLb = document.getElementById("btnCloseLb");
+  const leaderboardOverlay = document.getElementById("leaderboardOverlay");
+  const lbModalList = document.getElementById("lbModalList");
+  const playerNameInput = document.getElementById("playerNameInput");
+  const playerChip = document.getElementById("playerChip");
   const toastEl = document.getElementById("toast");
+
+  // Device-saved player credentials
+  function getOrCreatePlayerId() {
+    let id = localStorage.getItem("wh_player_id");
+    if (!id) {
+      id = "p_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem("wh_player_id", id);
+    }
+    return id;
+  }
+  const playerId = getOrCreatePlayerId();
+  let playerName = (localStorage.getItem("wh_player_name") || "").trim();
+
+  function sanitizeName(raw) {
+    return raw.replace(/\s+/g, " ").trim().slice(0, 16);
+  }
+
+  function setPlayerName(raw) {
+    const clean = sanitizeName(raw);
+    playerName = clean;
+    if (clean) {
+      localStorage.setItem("wh_player_name", clean);
+    }
+    playerNameInput.value = clean;
+    playerChip.textContent = clean ? `👤 ${clean}` : "👤 Set Name";
+  }
+  setPlayerName(playerName);
+
+  playerNameInput.addEventListener("input", () => {
+    const clean = sanitizeName(playerNameInput.value);
+    playerName = clean;
+    if (clean) localStorage.setItem("wh_player_name", clean);
+    playerChip.textContent = clean ? `👤 ${clean}` : "👤 Set Name";
+  });
+
+  playerChip.addEventListener("click", () => {
+    if (playing) return;
+    startOverlay.classList.remove("hidden");
+    resultsOverlay.classList.add("hidden");
+    setTimeout(() => playerNameInput.focus(), 50);
+  });
+
+  // Leaderboard storage (top 25 per board size, saved on device)
+  function lbKey(size) {
+    return `wh_leaderboard_${size}`;
+  }
+
+  function loadLeaderboard(size) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(lbKey(size)) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function recordLeaderboardEntry(size, entry) {
+    if (!entry || entry.score <= 0) return null;
+    const list = loadLeaderboard(size);
+    list.push(entry);
+    list.sort((a, b) => b.score - a.score || b.words - a.words || a.ts - b.ts);
+    const trimmed = list.slice(0, 25);
+    localStorage.setItem(lbKey(size), JSON.stringify(trimmed));
+    return trimmed;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function renderLeaderboardInto(containerEl, size, highlightTs = 0) {
+    const list = loadLeaderboard(size);
+    containerEl.innerHTML = "";
+    if (!list.length) {
+      containerEl.innerHTML = `<div class="word-empty">No scores yet — play a round to claim #1!</div>`;
+      return;
+    }
+    const medals = ["🥇", "🥈", "🥉"];
+    list.forEach((item, idx) => {
+      const row = document.createElement("div");
+      const isCurrent = highlightTs && item.ts === highlightTs;
+      row.className = "lb-row" + (isCurrent ? " is-me" : "");
+      const rank = idx < 3 ? medals[idx] : `#${idx + 1}`;
+      const bestTxt = item.bestWord ? ` · ${escapeHtml(item.bestWord.toUpperCase())}` : "";
+      row.innerHTML =
+        `<div class="lb-rank">${rank}</div>` +
+        `<div class="lb-info">` +
+          `<div class="lb-name">${escapeHtml(item.name || "Player")}</div>` +
+          `<div class="lb-meta">${item.words} words${bestTxt} · #${escapeHtml(item.seed || "")}</div>` +
+        `</div>` +
+        `<div class="lb-score">${Number(item.score).toLocaleString()}</div>`;
+      containerEl.appendChild(row);
+    });
+  }
+
+  let lbModalSize = 4;
+  function openLeaderboardModal(size = boardSize) {
+    lbModalSize = size;
+    document.querySelectorAll("[data-lb-size]").forEach((b) =>
+      b.classList.toggle("active", parseInt(b.dataset.lbSize, 10) === lbModalSize)
+    );
+    renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
+    leaderboardOverlay.classList.remove("hidden");
+  }
+
+  document.querySelectorAll("[data-lb-size]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lbModalSize = parseInt(btn.dataset.lbSize, 10);
+      document.querySelectorAll("[data-lb-size]").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
+    });
+  });
+
+  btnLeaderboard.addEventListener("click", () => {
+    if (!playing) openLeaderboardModal(boardSize);
+  });
+  btnStartLeaderboard.addEventListener("click", () => openLeaderboardModal(boardSize));
+  btnCloseLb.addEventListener("click", () => leaderboardOverlay.classList.add("hidden"));
 
   const params = new URLSearchParams(location.search);
   let boardSize = params.get("m") === "5" ? 5 : 4;
@@ -81,12 +210,14 @@
     ? params.get("s").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8)
     : null;
   const challengeScore = params.get("c") ? parseInt(params.get("c"), 10) : 0;
+  const challengePlayer = sanitizeName(params.get("p") || "");
 
   if (challengeScore > 0 && pendingSeed) {
+    const who = challengePlayer ? `${challengePlayer}'s ` : "";
     challengeBanner.classList.remove("hidden");
-    challengeBanner.textContent = `Challenge Mode · Beat ${challengeScore.toLocaleString()} pts!`;
+    challengeBanner.textContent = `Challenge · Beat ${who}${challengeScore.toLocaleString()} pts!`;
     document.getElementById("startSub").textContent =
-      `Shared Board #${pendingSeed} · Beat ${challengeScore.toLocaleString()} pts!`;
+      `Shared Board #${pendingSeed} · Beat ${who}${challengeScore.toLocaleString()} pts!`;
   }
 
   async function loadDictionary() {
@@ -637,6 +768,7 @@
   boardStage.addEventListener("pointercancel", onPointerUp);
 
   let currentTab = "found";
+  let lastEntryTs = 0;
   function renderMiniBoard(highlightPath = []) {
     const mini = document.getElementById("miniBoard");
     mini.className = `mini-board size-${boardSize}`;
@@ -652,6 +784,10 @@
 
   function renderWordList() {
     const listEl = document.getElementById("wordList");
+    if (currentTab === "board") {
+      renderLeaderboardInto(listEl, boardSize, lastEntryTs);
+      return;
+    }
     listEl.innerHTML = "";
     const foundSorted = Array.from(foundWords).sort(
       (a, b) => b.length - a.length || a.localeCompare(b)
@@ -697,12 +833,27 @@
     const bestWord = Array.from(foundWords).sort((a, b) => b.length - a.length)[0];
     document.getElementById("resBestWord").textContent = bestWord ? bestWord.toUpperCase() : "—";
 
-    let banner = isNewBest && score > 0 ? "New Personal Best!" : `Board #${currentSeed}`;
+    const activeName = playerName || "Player";
+    lastEntryTs = Date.now();
+    if (score > 0) {
+      recordLeaderboardEntry(boardSize, {
+        id: playerId,
+        name: activeName,
+        score,
+        words: foundWords.size,
+        bestWord: bestWord || "",
+        seed: currentSeed,
+        ts: lastEntryTs
+      });
+    }
+
+    let banner = isNewBest && score > 0 ? `New Personal Best, ${activeName}!` : `${activeName} · Board #${currentSeed}`;
     if (challengeScore > 0) {
+      const who = challengePlayer ? `${challengePlayer}'s ` : "";
       banner =
         score > challengeScore
-          ? `You beat ${challengeScore.toLocaleString()}!`
-          : `Target was ${challengeScore.toLocaleString()} — try again!`;
+          ? `You beat ${who}${challengeScore.toLocaleString()}!`
+          : `Target was ${who}${challengeScore.toLocaleString()} — try again!`;
     }
     document.getElementById("resBanner").textContent = banner;
 
@@ -728,7 +879,19 @@
     });
   });
 
-  btnStart.addEventListener("click", () => startGame(pendingSeed));
+  btnStart.addEventListener("click", () => {
+    const entered = sanitizeName(playerNameInput.value);
+    if (!entered) {
+      showToast("Enter your name first!");
+      playerNameInput.focus();
+      return;
+    }
+    setPlayerName(entered);
+    startGame(pendingSeed);
+  });
+  playerNameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !btnStart.disabled) btnStart.click();
+  });
   btnPlayAgain.addEventListener("click", () => {
     pendingSeed = null;
     challengeBanner.classList.add("hidden");
@@ -742,12 +905,14 @@
   });
 
   btnChallenge.addEventListener("click", async () => {
-    const url = `${location.origin}${location.pathname}?s=${currentSeed}&m=${boardSize}&c=${score}`;
+    const pParam = playerName ? `&p=${encodeURIComponent(playerName)}` : "";
+    const url = `${location.origin}${location.pathname}?s=${currentSeed}&m=${boardSize}&c=${score}${pParam}`;
+    const who = playerName ? `${playerName}'s ` : "my ";
     if (navigator.share) {
       try {
         await navigator.share({
           title: "Word Hunt Challenge",
-          text: `Beat my ${score.toLocaleString()} on Word Hunt!`,
+          text: `Beat ${who}${score.toLocaleString()} on Word Hunt!`,
           url
         });
         return;

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#264f29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Word Hunt</title>
-<link rel="stylesheet" href="styles.css?v=3">
-<script src="app.js?v=3" defer></script>
+<link rel="stylesheet" href="styles.css?v=4">
+<script src="app.js?v=4" defer></script>
 </head>
 <body>
 <div class="leaf-bg"></div>
@@ -28,6 +28,7 @@
     </div>
     <div class="timer-pill" id="hudTimer">1:20</div>
     <div class="hud-right">
+      <button class="icon-btn" id="btnLeaderboard" title="Leaderboard">🏆</button>
       <button class="icon-btn" id="btnSound" title="Toggle Sound">🔊</button>
       <button class="icon-btn" id="btnRestart" title="New Board">↻</button>
     </div>
@@ -50,6 +51,7 @@
   <div class="recent-strip" id="recentStrip"></div>
 
   <div class="bottom-bar">
+    <button class="player-chip" id="playerChip" title="Change Name">Player</button>
     <span id="seedLabel">Board #------</span>
     <span id="bestLabel">Best: 0</span>
   </div>
@@ -66,12 +68,21 @@
     <h1>WORD HUNT</h1>
     <p class="subtitle" id="startSub">Swipe letters in any direction · 80 seconds</p>
 
+    <div class="name-group">
+      <div class="name-label">
+        <span>Player Name</span>
+        <span class="name-saved" id="nameSavedHint">Saved on device</span>
+      </div>
+      <input class="name-input" id="playerNameInput" type="text" maxlength="16" placeholder="Enter your name" autocomplete="nickname">
+    </div>
+
     <div class="mode-row">
       <button class="mode-btn active" data-size="4">4 × 4 Classic</button>
       <button class="mode-btn" data-size="5">5 × 5 Big</button>
     </div>
 
     <button class="btn-primary" id="btnStart" disabled>Loading dictionary…</button>
+    <button class="btn-secondary" id="btnStartLeaderboard">🏆 Leaderboard</button>
   </div>
 </div>
 
@@ -99,14 +110,30 @@
     <div class="mini-board size-4" id="miniBoard"></div>
     <div class="mini-hint" id="miniHint">Tap any word below to see its path</div>
 
-    <div class="tabs">
+    <div class="tabs-3">
       <button class="tab-btn active" data-tab="found" id="tabFound">Found (0)</button>
       <button class="tab-btn" data-tab="missed" id="tabMissed">Missed (0)</button>
+      <button class="tab-btn" data-tab="board" id="tabBoard">🏆 Top</button>
     </div>
     <div class="word-list" id="wordList"></div>
 
     <button class="btn-primary" id="btnPlayAgain">PLAY AGAIN</button>
     <button class="btn-secondary" id="btnChallenge">Challenge Friend (Same Board)</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="leaderboardOverlay">
+  <div class="card">
+    <h1>🏆 LEADERBOARD</h1>
+    <p class="subtitle subtitle-tight" id="lbSub">Top scores saved on this device</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-lb-size="4">4 × 4 Classic</button>
+      <button class="tab-btn" data-lb-size="5">5 × 5 Big</button>
+    </div>
+    <div class="word-list" id="lbModalList"></div>
+
+    <button class="btn-primary" id="btnCloseLb">BACK</button>
   </div>
 </div>
 

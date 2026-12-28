@@ -468,6 +468,123 @@ html, body {
   margin-bottom: 10px;
 }
 
+.name-group {
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.name-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(235, 250, 228, 0.72);
+  margin-bottom: 6px;
+}
+
+.name-saved {
+  font-size: 10px;
+  color: #8df07d;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.name-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(11, 29, 13, 0.65);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.name-input::placeholder {
+  color: rgba(235, 250, 228, 0.42);
+  font-weight: 600;
+}
+
+.name-input:focus {
+  border-color: #74e868;
+  box-shadow: 0 0 0 2px rgba(116, 232, 104, 0.25);
+}
+
+.player-chip {
+  background: rgba(15, 38, 18, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: #e9f9e5;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tabs-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.lb-row:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lb-row.is-me {
+  background: rgba(116, 232, 104, 0.16);
+  border: 1px solid rgba(116, 232, 104, 0.35);
+}
+
+.lb-rank {
+  font-weight: 900;
+  text-align: center;
+  font-size: 14px;
+}
+
+.lb-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lb-name {
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lb-meta {
+  font-size: 11px;
+  color: rgba(235, 250, 228, 0.65);
+}
+
+.lb-score {
+  font-weight: 900;
+  font-size: 15px;
+  color: #8df07d;
+  font-variant-numeric: tabular-nums;
+}
+
 .mode-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
