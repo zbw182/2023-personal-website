@@ -123,12 +123,16 @@
     setTimeout(() => playerNameInput.focus(), 50);
   });
 
-  // Leaderboard storage (top 25 per board size, saved on device)
+  // Cross-device global leaderboard (Netlify Blobs API + localStorage offline fallback)
+  const LB_API = "/api/leaderboard";
+  const remoteBoards = { 4: null, 5: null };
+  const lbSubEl = document.getElementById("lbSub");
+
   function lbKey(size) {
     return `wh_leaderboard_${size}`;
   }
 
-  function loadLeaderboard(size) {
+  function loadLocalLeaderboard(size) {
     try {
       const parsed = JSON.parse(localStorage.getItem(lbKey(size)) || "[]");
       return Array.isArray(parsed) ? parsed : [];
@@ -137,14 +141,62 @@
     }
   }
 
-  function recordLeaderboardEntry(size, entry) {
-    if (!entry || entry.score <= 0) return null;
-    const list = loadLeaderboard(size);
+  function saveLocalLeaderboard(size, entries) {
+    localStorage.setItem(lbKey(size), JSON.stringify(entries.slice(0, 30)));
+  }
+
+  function loadLeaderboard(size) {
+    return remoteBoards[size] || loadLocalLeaderboard(size);
+  }
+
+  async function fetchGlobalLeaderboard(size) {
+    try {
+      const res = await fetch(`${LB_API}?size=${size}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.entries)) {
+        remoteBoards[size] = data.entries;
+        saveLocalLeaderboard(size, data.entries);
+        if (lbSubEl) lbSubEl.textContent = "Global live leaderboard · synced across devices";
+        return data.entries;
+      }
+    } catch {
+      if (lbSubEl) lbSubEl.textContent = "Offline mode · showing scores saved on this device";
+    }
+    return loadLocalLeaderboard(size);
+  }
+
+  function recordLocalEntry(size, entry) {
+    if (!entry || entry.score <= 0) return [];
+    const list = loadLocalLeaderboard(size);
     list.push(entry);
     list.sort((a, b) => b.score - a.score || b.words - a.words || a.ts - b.ts);
-    const trimmed = list.slice(0, 25);
-    localStorage.setItem(lbKey(size), JSON.stringify(trimmed));
+    const trimmed = list.slice(0, 30);
+    saveLocalLeaderboard(size, trimmed);
     return trimmed;
+  }
+
+  async function submitScoreGlobal(size, entry) {
+    recordLocalEntry(size, entry);
+    try {
+      const res = await fetch(LB_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...entry, size })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.entries)) {
+        remoteBoards[size] = data.entries;
+        saveLocalLeaderboard(size, data.entries);
+        if (data.entry && data.entry.ts) lastEntryTs = data.entry.ts;
+        if (currentTab === "board" && !resultsOverlay.classList.contains("hidden")) {
+          renderLeaderboardInto(document.getElementById("wordList"), boardSize, lastEntryTs);
+        }
+        return data.entries;
+      }
+    } catch {}
+    return null;
   }
 
   function escapeHtml(str) {
@@ -186,6 +238,11 @@
     );
     renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
     leaderboardOverlay.classList.remove("hidden");
+    fetchGlobalLeaderboard(lbModalSize).then(() => {
+      if (!leaderboardOverlay.classList.contains("hidden")) {
+        renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
+      }
+    });
   }
 
   document.querySelectorAll("[data-lb-size]").forEach((btn) => {
@@ -195,6 +252,11 @@
         b.classList.toggle("active", b === btn)
       );
       renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
+      fetchGlobalLeaderboard(lbModalSize).then(() => {
+        if (!leaderboardOverlay.classList.contains("hidden")) {
+          renderLeaderboardInto(lbModalList, lbModalSize, lastEntryTs);
+        }
+      });
     });
   });
 
@@ -801,6 +863,11 @@
     const listEl = document.getElementById("wordList");
     if (currentTab === "board") {
       renderLeaderboardInto(listEl, boardSize, lastEntryTs);
+      fetchGlobalLeaderboard(boardSize).then(() => {
+        if (currentTab === "board" && !resultsOverlay.classList.contains("hidden")) {
+          renderLeaderboardInto(listEl, boardSize, lastEntryTs);
+        }
+      });
       return;
     }
     listEl.innerHTML = "";
@@ -851,7 +918,7 @@
     const activeName = playerName || "Player";
     lastEntryTs = Date.now();
     if (score > 0) {
-      recordLeaderboardEntry(boardSize, {
+      submitScoreGlobal(boardSize, {
         id: playerId,
         name: activeName,
         score,
