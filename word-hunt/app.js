@@ -376,10 +376,7 @@
       const j = Math.floor(rand() * (i + 1));
       [dice[i], dice[j]] = [dice[j], dice[i]];
     }
-    return dice.map((die) => {
-      const ch = die[Math.floor(rand() * die.length)];
-      return ch === "Q" ? "QU" : ch;
-    });
+    return dice.map((die) => die[Math.floor(rand() * die.length)]);
   }
 
   function solveBoard(letters, size) {
@@ -698,32 +695,55 @@
     return bestIdx;
   }
 
-  // Wide diagonal-friendly hit-test:
-  // - Generous capture on diagonal neighbors (46% of cell pitch)
-  // - Tighter inner circle on orthogonal neighbors (36% of cell pitch) so sloppy diagonal swipes
-  //   glide straight through the corner gap without ever clipping an orthogonal tile!
+  // Ultra-forgiving Word Hunt swipe hit-test:
+  // - Diagonal neighbors trigger right as you cross the 4-way corner (62% cell pitch magnet)
+  // - Orthogonal neighbors trigger right as you enter the tile (44% cell pitch), leaving a wide diagonal lane
+  // - Direction-aware: if moving clearly diagonally past the current tile, immediately snaps diagonal!
   function processSwipePoint(x, y) {
     if (!gridRectLocal || gridRectLocal.width <= 0 || activePath.length === 0) return false;
     const last = activePath[activePath.length - 1];
     const lastR = Math.floor(last / boardSize);
     const lastC = last % boardSize;
+    const lastPt = tileCenters[last];
     const cellPitch = gridRectLocal.width / boardSize;
-    const diagRadius = cellPitch * 0.46;
-    const orthoRadius = cellPitch * 0.36;
-    const backRadius = cellPitch * 0.30;
+    const diagRadius = cellPitch * 0.62;
+    const orthoRadius = cellPitch * 0.44;
+    const backRadius = cellPitch * 0.32;
 
-    // 1. Check backtrack into previous tile first
+    // 1. Backtrack into previous tile
     if (activePath.length >= 2) {
       const prev = activePath[activePath.length - 2];
-      const dPrev = Math.hypot(x - tileCenters[prev].x, y - tileCenters[prev].y);
-      if (dPrev <= backRadius) {
+      if (Math.hypot(x - tileCenters[prev].x, y - tileCenters[prev].y) <= backRadius) {
         activePath.pop();
         playStep(activePath.length - 1);
         return true;
       }
     }
 
-    // 2. Check all 8 neighbors — prioritize the closest qualifying neighbor
+    // 2. Direction-aware diagonal fast-snap when finger leaves current tile along a diagonal
+    const vx = x - lastPt.x;
+    const vy = y - lastPt.y;
+    const dFromLast = Math.hypot(vx, vy);
+    if (dFromLast >= cellPitch * 0.56) {
+      const ax = Math.abs(vx);
+      const ay = Math.abs(vy);
+      if (ax > 0 && ay > 0 && Math.max(ax, ay) / Math.min(ax, ay) <= 2.1) {
+        const dr = vy > 0 ? 1 : -1;
+        const dc = vx > 0 ? 1 : -1;
+        const nr = lastR + dr;
+        const nc = lastC + dc;
+        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+          const dIdx = nr * boardSize + nc;
+          if (!activePath.includes(dIdx)) {
+            activePath.push(dIdx);
+            playStep(activePath.length - 1);
+            return true;
+          }
+        }
+      }
+    }
+
+    // 3. Check all 8 neighbors — diagonals get a wide 62% magnet, orthogonals 44%
     let bestIdx = -1;
     let bestNormDist = 1.0;
 
