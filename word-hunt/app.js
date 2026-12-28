@@ -284,7 +284,7 @@
 
   async function loadDictionary() {
     try {
-      const res = await fetch("words.txt");
+      const res = await fetch("words.txt?v=9");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
       const lines = text.split(/\r?\n/);
