@@ -275,10 +275,20 @@
   let playing = false;
   let tileEls = [];
   let tileCenters = [];
-  let tileRadius = 24;
+  let stageRectCache = null;
+  let tileRadius = 28;
   let activePath = [];
   let pointerId = null;
+  let fingerPos = null;
+  let lastFingerPos = null;
+  let rafDrawPending = false;
   let pillHideTimer = null;
+
+  // Persistent SVG polyline so 120Hz pointer moves never re-parse SVG DOM
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const pathLine = document.createElementNS(SVG_NS, "polyline");
+  pathLine.setAttribute("class", "path-line");
+  pathSvg.appendChild(pathLine);
 
   function updateBestLabel() {
     const best = parseInt(localStorage.getItem("wh_best_" + boardSize) || "0", 10);
@@ -320,17 +330,18 @@
   }
 
   function measureTiles() {
-    const stageRect = boardStage.getBoundingClientRect();
+    stageRectCache = boardStage.getBoundingClientRect();
     tileCenters = tileEls.map((el) => {
       const r = el.getBoundingClientRect();
       return {
-        x: r.left - stageRect.left + r.width / 2,
-        y: r.top - stageRect.top + r.height / 2,
+        x: r.left - stageRectCache.left + r.width / 2,
+        y: r.top - stageRectCache.top + r.height / 2,
         w: r.width
       };
     });
     if (tileCenters.length) {
-      tileRadius = tileCenters[0].w * 0.41;
+      // 48% radius feels instant when entering a tile while preserving clean diagonal corridors
+      tileRadius = tileCenters[0].w * 0.48;
     }
   }
   window.addEventListener("resize", measureTiles);
@@ -395,6 +406,39 @@
     return "typing";
   }
 
+  function drawPathLine(state) {
+    if (activePath.length === 0) {
+      pathLine.setAttribute("points", "");
+      return;
+    }
+    const pts = activePath.map(
+      (i) => `${tileCenters[i].x.toFixed(1)},${tileCenters[i].y.toFixed(1)}`
+    );
+    if (fingerPos) {
+      pts.push(`${fingerPos.x.toFixed(1)},${fingerPos.y.toFixed(1)}`);
+    }
+    pathLine.setAttribute("points", pts.join(" "));
+    pathLine.setAttribute(
+      "class",
+      state === "valid"
+        ? "path-line valid"
+        : state === "duplicate"
+        ? "path-line duplicate"
+        : "path-line"
+    );
+  }
+
+  function scheduleLineDraw() {
+    if (rafDrawPending) return;
+    rafDrawPending = true;
+    requestAnimationFrame(() => {
+      rafDrawPending = false;
+      if (activePath.length > 0) {
+        drawPathLine(getWordState(getCurrentWord()));
+      }
+    });
+  }
+
   function updateSelectionVisuals() {
     const word = getCurrentWord();
     const state = getWordState(word);
@@ -406,20 +450,7 @@
       else if (state === "duplicate") tileEls[idx].classList.add("duplicate");
     });
 
-    if (activePath.length >= 2) {
-      const pts = activePath
-        .map((i) => `${tileCenters[i].x.toFixed(1)},${tileCenters[i].y.toFixed(1)}`)
-        .join(" ");
-      const strokeColor =
-        state === "valid"
-          ? "rgba(116, 232, 104, 0.85)"
-          : state === "duplicate"
-          ? "rgba(245, 197, 66, 0.85)"
-          : "rgba(255, 108, 74, 0.82)";
-      pathSvg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />`;
-    } else {
-      pathSvg.innerHTML = "";
-    }
+    drawPathLine(state);
 
     clearTimeout(pillHideTimer);
     if (word.length > 0) {
@@ -436,7 +467,7 @@
 
   function clearSelectionVisuals() {
     tileEls.forEach((el) => el.classList.remove("selected", "valid", "duplicate"));
-    pathSvg.innerHTML = "";
+    pathLine.setAttribute("points", "");
   }
 
   function isAdjacent(a, b) {
@@ -447,11 +478,15 @@
     return Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1 && a !== b;
   }
 
-  function hitTestTile(clientX, clientY, generous) {
-    const stageRect = boardStage.getBoundingClientRect();
-    const x = clientX - stageRect.left;
-    const y = clientY - stageRect.top;
-    const maxDist = generous ? tileRadius * 1.25 : tileRadius;
+  function toStageCoords(clientX, clientY) {
+    if (!stageRectCache) measureTiles();
+    return {
+      x: clientX - stageRectCache.left,
+      y: clientY - stageRectCache.top
+    };
+  }
+
+  function hitTestLocal(x, y, maxDist) {
     let bestIdx = -1;
     let bestDist = maxDist;
     for (let i = 0; i < tileCenters.length; i++) {
@@ -464,13 +499,41 @@
     return bestIdx;
   }
 
+  function processSwipePoint(x, y) {
+    const idx = hitTestLocal(x, y, tileRadius);
+    if (idx === -1) return false;
+    const last = activePath[activePath.length - 1];
+    if (idx === last) return false;
+
+    // Backtrack 1 tile cleanly (slightly tighter radius so diagonal turns don't accidentally backtrack)
+    if (activePath.length >= 2 && idx === activePath[activePath.length - 2]) {
+      const dPrev = Math.hypot(x - tileCenters[idx].x, y - tileCenters[idx].y);
+      if (dPrev <= tileRadius * 0.78) {
+        activePath.pop();
+        playStep(activePath.length - 1);
+        return true;
+      }
+      return false;
+    }
+
+    if (!activePath.includes(idx) && isAdjacent(last, idx)) {
+      activePath.push(idx);
+      playStep(activePath.length - 1);
+      return true;
+    }
+    return false;
+  }
+
   function onPointerDown(e) {
     if (!playing || pointerId !== null) return;
     measureTiles();
-    const idx = hitTestTile(e.clientX, e.clientY, true);
+    const pt = toStageCoords(e.clientX, e.clientY);
+    const idx = hitTestLocal(pt.x, pt.y, tileRadius * 1.18);
     if (idx === -1) return;
     pointerId = e.pointerId;
     boardStage.setPointerCapture(pointerId);
+    fingerPos = pt;
+    lastFingerPos = pt;
     activePath = [idx];
     playStep(0);
     updateSelectionVisuals();
@@ -478,28 +541,39 @@
 
   function onPointerMove(e) {
     if (!playing || e.pointerId !== pointerId) return;
-    const idx = hitTestTile(e.clientX, e.clientY, false);
-    if (idx === -1) return;
-    const last = activePath[activePath.length - 1];
-    if (idx === last) return;
+    const samples = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    let pathChanged = false;
 
-    if (activePath.length >= 2 && idx === activePath[activePath.length - 2]) {
-      activePath.pop();
-      playStep(activePath.length - 1);
-      updateSelectionVisuals();
-      return;
+    for (let s = 0; s < samples.length; s++) {
+      const pt = toStageCoords(samples[s].clientX, samples[s].clientY);
+      if (lastFingerPos) {
+        const dist = Math.hypot(pt.x - lastFingerPos.x, pt.y - lastFingerPos.y);
+        const steps = Math.max(1, Math.ceil(dist / 10));
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          const ix = lastFingerPos.x + (pt.x - lastFingerPos.x) * t;
+          const iy = lastFingerPos.y + (pt.y - lastFingerPos.y) * t;
+          if (processSwipePoint(ix, iy)) pathChanged = true;
+        }
+      } else {
+        if (processSwipePoint(pt.x, pt.y)) pathChanged = true;
+      }
+      lastFingerPos = pt;
+      fingerPos = pt;
     }
 
-    if (!activePath.includes(idx) && isAdjacent(last, idx)) {
-      activePath.push(idx);
-      playStep(activePath.length - 1);
+    if (pathChanged) {
       updateSelectionVisuals();
+    } else {
+      scheduleLineDraw();
     }
   }
 
   function onPointerUp(e) {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
+    fingerPos = null;
+    lastFingerPos = null;
     if (!playing) return;
 
     const word = getCurrentWord();
